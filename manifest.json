@@ -1,0 +1,26 @@
+{
+  "name": "Pusula v4.3 • Kişisel Komuta Merkezi",
+  "short_name": "Pusula",
+  "description": "Ders, AI/Python Lab, Spor & Diyet, Ekonomi ve Uyku kişisel komuta merkezi.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#121215",
+  "theme_color": "#121215",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

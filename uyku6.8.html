@@ -1,0 +1,3615 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REM Uyku Asistanı v6.8 • 1 Saatlik Kehribar Kitap Okuma & Yer İmi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #121215;
+    --glass: rgba(28, 28, 33, 0.96);
+    --glass-inner: rgba(20, 20, 24, 0.98);
+    --glass-hover: rgba(35, 35, 42, 0.98);
+    --accent: #818cf8;
+    --accent-strong: #6366f1;
+    --sleep-blue: #3b82f6;
+    --sleep-blue-glow: rgba(59, 130, 246, 0.35);
+    --micro-yellow: #fbbf24;
+    --emerald: #34d399;
+    --rose: #fb7185;
+    --cyan: #38bdf8;
+    --amber-night: #d97706;
+    --text: #f4f4f5;
+    --muted: #9ca3af;
+    --border: #2a2a33;
+    --border-light: #32323e;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 22px 14px 92px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .container {
+    width: 100%;
+    max-width: 640px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 2px;
+  }
+  .header h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.42rem;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: #ffffff;
+  }
+  .header p { font-size: 0.77rem; color: var(--muted); margin-top: 2px; }
+
+  .oled-btn {
+    background: #303030;
+    border: 1px solid var(--border-light);
+    color: #e5e5e5;
+    padding: 8px 12px;
+    border-radius: 11px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .oled-btn:hover { border-color: var(--micro-yellow); color: var(--micro-yellow); }
+
+  /* Ana Navigasyon (5 Sekme) */
+  .main-nav {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    background: var(--glass);
+    padding: 5px;
+    border-radius: 16px;
+    border: 1px solid var(--border-light);
+  }
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 9px 2px;
+    border-radius: 11px;
+    font-size: 0.69rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    white-space: nowrap;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+    color: white;
+    box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
+  }
+
+  .view-section { display: none; flex-direction: column; gap: 16px; }
+  .view-section.active { display: flex; }
+
+  .card {
+    background: var(--glass);
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.45);
+    border-radius: 20px;
+    padding: 18px;
+  }
+  .card-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.69rem;
+    padding: 4px 9px;
+    border-radius: 99px;
+    background: rgba(129, 140, 248, 0.14);
+    border: 1px solid rgba(129, 140, 248, 0.28);
+    color: #c7d2fe;
+    font-weight: 600;
+  }
+
+  /* Büyük Otomatik Uyku Paneli */
+  .sleep-hero-card {
+    background: #2e2e2e;
+    border: 1px solid var(--border-light);
+    border-radius: 22px;
+    padding: 19px;
+    text-align: center;
+  }
+  .hero-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: #1e1e1e;
+    border: 1px solid var(--border-light);
+    padding: 5px 12px;
+    border-radius: 99px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: #93c5fd;
+    margin-bottom: 12px;
+  }
+  .dot-live { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .dot-live.waiting { background: var(--micro-yellow); animation: blink 1.4s infinite; }
+  .dot-live.recording { background: var(--sleep-blue); animation: blink 1.2s infinite; }
+  @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+  .start-sleep-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+    color: white;
+    border: none;
+    padding: 15px 18px;
+    border-radius: 15px;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 22px rgba(37, 99, 235, 0.35);
+    transition: all 0.25s ease;
+  }
+  .start-sleep-btn.active-session {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #141414;
+    box-shadow: 0 8px 22px rgba(245, 158, 11, 0.35);
+  }
+
+  .session-live-box {
+    margin-top: 14px;
+    background: var(--glass-inner);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    display: none;
+    text-align: left;
+  }
+  .session-live-box.active { display: block; }
+
+  .live-bar-preview {
+    height: 18px;
+    width: 100%;
+    background: #1a1a1a;
+    border-radius: 7px;
+    overflow: hidden;
+    display: flex;
+    margin: 9px 0;
+    border: 1px solid var(--border-light);
+  }
+  .seg-blue { background: var(--sleep-blue); height: 100%; }
+  .seg-yellow { background: var(--micro-yellow); height: 100%; }
+
+  /* Tabs & Form Elements */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    background: var(--glass-inner);
+    padding: 5px;
+    border-radius: 13px;
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 9px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 0.8rem;
+  }
+  .tab-btn.active {
+    background: rgba(99, 102, 241, 0.25);
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    color: white;
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 11px;
+  }
+  label { font-size: 0.83rem; color: #d4d4d4; font-weight: 500; }
+
+  input[type="time"], input[type="number"], select {
+    background: var(--glass-inner);
+    border: 1px solid var(--border-light);
+    color: var(--text);
+    padding: 7px 11px;
+    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.84rem;
+    font-weight: 600;
+    outline: none;
+  }
+
+  .now-btn {
+    background: rgba(129, 140, 248, 0.14);
+    border: 1px solid rgba(129, 140, 248, 0.3);
+    color: #c7d2fe;
+    padding: 7px 12px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Alarm Ses Stüdyosu */
+  .alarm-sound-box {
+    background: var(--glass-inner);
+    border: 1px solid var(--border-light);
+    border-radius: 14px;
+    padding: 13px;
+    margin-top: 14px;
+  }
+  .sound-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin: 9px 0;
+  }
+  .sound-pill {
+    background: #262626;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 8px 10px;
+    border-radius: 10px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+  .sound-pill.active {
+    background: rgba(129, 140, 248, 0.18);
+    border-color: var(--accent);
+    color: white;
+  }
+  .custom-mp3-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .test-sound-btn {
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.38);
+    color: var(--emerald);
+    padding: 6px 11px;
+    border-radius: 9px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .test-sound-btn.playing { background: var(--rose); border-color: var(--rose); color: white; }
+
+  /* REM Döngü Kartları */
+  .cycles-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .cycle-box {
+    background: var(--glass-inner);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 13px;
+    cursor: pointer;
+    position: relative;
+  }
+  .cycle-box.selected {
+    border-color: var(--emerald);
+    background: rgba(16, 185, 129, 0.14);
+  }
+  .cycle-box.recommended::after {
+    content: "İDEAL";
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    font-size: 0.62rem;
+    background: linear-gradient(135deg, #34d399, #10b981);
+    color: #022c22;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .cycle-time { font-family: 'Space Grotesk', sans-serif; font-size: 1.45rem; font-weight: 700; color: #ffffff; }
+  .cycle-meta { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+  .cycle-debt { font-size: 0.71rem; margin-top: 5px; font-weight: 600; }
+
+  .info-strip {
+    background: rgba(251, 191, 36, 0.08);
+    border: 1px solid rgba(251, 191, 36, 0.22);
+    border-radius: 11px;
+    padding: 10px 13px;
+    margin-top: 12px;
+    font-size: 0.79rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .info-strip strong { font-family: 'JetBrains Mono', monospace; color: var(--micro-yellow); font-size: 0.88rem; }
+
+  /* Aktif Alarm Barı */
+  .alarm-bar {
+    background: #2c2c2c;
+    border: 1px solid rgba(129, 140, 248, 0.55);
+    border-radius: 17px;
+    padding: 15px;
+    text-align: center;
+    display: none;
+  }
+  .alarm-bar.active { display: block; }
+  .countdown { font-family: 'JetBrains Mono', monospace; font-size: 1.9rem; font-weight: 700; color: #e0e7ff; margin: 5px 0; }
+  .alarm-actions { display: flex; justify-content: center; gap: 9px; margin-top: 8px; }
+  .stop-btn {
+    background: rgba(244, 63, 94, 0.25);
+    border: 1px solid rgba(244, 63, 94, 0.5);
+    color: #fda4af;
+    padding: 8px 16px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+
+  /* GRAFİKSEL UYKU PROFİLİ */
+  .legend-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--glass-inner);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 9px 13px;
+    margin-bottom: 12px;
+    font-size: 0.76rem;
+  }
+  .legend-items { display: flex; gap: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 6px; color: #e5e5e5; font-weight: 600; }
+  .swatch-blue { width: 13px; height: 13px; border-radius: 4px; background: var(--sleep-blue); }
+  .swatch-yellow { width: 13px; height: 13px; border-radius: 4px; background: var(--micro-yellow); }
+
+  .summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 9px;
+    margin-bottom: 14px;
+  }
+  .sum-card {
+    background: var(--glass-inner);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 11px 8px;
+    text-align: center;
+  }
+  .sum-val { font-family: 'Space Grotesk', sans-serif; font-size: 1.18rem; font-weight: 700; color: var(--text); }
+  .sum-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 3px; }
+
+  .graph-list { display: flex; flex-direction: column; gap: 13px; }
+  .night-graph-card {
+    background: var(--glass-inner);
+    border: 1px solid var(--border-light);
+    border-radius: 15px;
+    padding: 13px 14px;
+  }
+  .ng-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .ng-date { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; font-weight: 700; color: #ffffff; }
+  .ng-range { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; color: #93c5fd; }
+  .ng-dur {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    background: rgba(59, 130, 246, 0.16);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    color: #60a5fa;
+    padding: 3px 8px;
+    border-radius: 7px;
+  }
+
+  .timeline-track {
+    width: 100%;
+    height: 26px;
+    background: #171717;
+    border-radius: 8px;
+    overflow: hidden;
+    display: flex;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+  }
+  .t-seg { height: 100%; }
+  .t-seg.sleep { background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); }
+  .t-seg.micro {
+    background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+    min-width: 5px;
+    box-shadow: 0 0 10px rgba(251, 191, 36, 0.75);
+    z-index: 2;
+  }
+
+  .timeline-axis {
+    display: flex;
+    justify-content: space-between;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.67rem;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  .micro-chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 9px;
+    padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .micro-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: rgba(251, 191, 36, 0.14);
+    border: 1px solid rgba(251, 191, 36, 0.38);
+    color: #fde047;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    padding: 4px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .micro-chip.playing-clip { background: var(--emerald); color: #022c22; border-color: var(--emerald); font-weight: 700; }
+
+  .energy-rating-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+    padding-top: 9px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.12);
+  }
+  .energy-btn {
+    background: #262626;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 6px 5px;
+    border-radius: 8px;
+    font-size: 0.71rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+  }
+  .energy-btn.active-fresh { background: rgba(52, 211, 153, 0.18); border-color: var(--emerald); color: var(--emerald); }
+  .energy-btn.active-ok { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); color: var(--cyan); }
+  .energy-btn.active-groggy { background: rgba(251, 113, 133, 0.18); border-color: var(--rose); color: var(--rose); }
+
+  /* SEKME 4: ÇÖZÜM DOĞRULAMALI SUDOKU & 1 SAATLİK KEHRİBAR OKUMA + YER İMİ */
+  .sudoku-board {
+    display: grid;
+    gap: 2px;
+    background: #3a3a3a;
+    padding: 4px;
+    border-radius: 12px;
+    border: 1px solid var(--border-light);
+    margin: 10px auto;
+    max-width: 340px;
+  }
+  .sudoku-cell {
+    aspect-ratio: 1 / 1;
+    background: #1c1c1c;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #34d399;
+    cursor: pointer;
+    user-select: none;
+    border-radius: 4px;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  .sudoku-cell.given { background: #292929; color: #8c8c8c; cursor: default; }
+  .sudoku-cell.selected { background: rgba(99, 102, 241, 0.28); border-color: var(--accent); color: #ffffff; }
+  .sudoku-cell.wrong-shake { background: rgba(217, 119, 6, 0.35) !important; border-color: #f59e0b !important; animation: gentleShake 0.32s ease; }
+  @keyframes gentleShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
+  .sudoku-cell.box-right { border-right: 2px solid #666666; }
+  .sudoku-cell.box-bottom { border-bottom: 2px solid #666666; }
+
+  .numpad-row {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .num-btn {
+    width: 36px;
+    height: 36px;
+    background: var(--glass-inner);
+    border: 1px solid var(--border-light);
+    color: #e5e5e5;
+    border-radius: 9px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+  }
+  .num-btn:hover { border-color: var(--accent); color: white; }
+
+  /* Kehribar Gece Okuma Kutusu & Kalıcı Yer İmi */
+  .bookmark-banner {
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    background: rgba(217, 119, 6, 0.14);
+    border: 1px solid rgba(217, 119, 6, 0.45);
+    border-radius: 11px;
+    padding: 8px 12px;
+    margin-bottom: 9px;
+    font-size: 0.75rem;
+    color: #fbbf24;
+  }
+  .bookmark-banner.visible { display: flex; }
+  .bookmark-jump-btn {
+    background: #d97706;
+    color: #141414;
+    border: none;
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-weight: 800;
+    font-size: 0.72rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .reader-meta-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    background: #1a1a1a;
+    border: 1px solid rgba(217, 119, 6, 0.25);
+    border-radius: 10px;
+    padding: 7px 11px;
+    margin-bottom: 9px;
+    font-size: 0.72rem;
+    color: #d97706;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .amber-reader-box {
+    background: #141414;
+    border: 1px solid rgba(217, 119, 6, 0.32);
+    border-radius: 15px;
+    padding: 18px 16px;
+    height: 440px;
+    overflow-y: auto;
+    color: #b48a5a;
+    font-size: 0.93rem;
+    line-height: 1.84;
+    scroll-behavior: smooth;
+    position: relative;
+  }
+  .amber-reader-box h4 {
+    color: #d97706;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.08rem;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(217, 119, 6, 0.22);
+    padding-bottom: 8px;
+  }
+  .amber-reader-box h5 {
+    color: #d97706;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.96rem;
+    margin-top: 22px;
+    margin-bottom: 10px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(217, 119, 6, 0.16);
+  }
+  .reader-para-wrap {
+    position: relative;
+    margin-bottom: 14px;
+    padding: 6px 8px;
+    border-radius: 8px;
+    border-left: 2px solid transparent;
+    transition: all 0.2s ease;
+  }
+  .reader-para-wrap.bookmarked-para {
+    background: rgba(217, 119, 6, 0.12);
+    border-left: 3px solid #f59e0b;
+    box-shadow: inset 0 0 12px rgba(217, 119, 6, 0.08);
+  }
+  .para-bookmark-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.66rem;
+    color: #92400e;
+    background: rgba(217, 119, 6, 0.08);
+    border: 1px solid rgba(217, 119, 6, 0.2);
+    padding: 2px 7px;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-bottom: 4px;
+  }
+  .reader-para-wrap.bookmarked-para .para-bookmark-tag {
+    background: #d97706;
+    color: #141414;
+    font-weight: 800;
+  }
+  .reader-para-wrap p {
+    margin: 0;
+    text-align: justify;
+  }
+
+  /* ========================================================= */
+  /* SAĞ ALT YZ UYKU KOÇU BALONU & ETKİLEŞİMLİ EYLEM BUTONLARI */
+  /* ========================================================= */
+  .ai-fab {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6366f1 0%, #3b82f6 100%);
+    color: white;
+    border: 2px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.55rem;
+    cursor: pointer;
+    z-index: 900;
+    transition: transform 0.25s ease;
+  }
+  .ai-fab:hover { transform: scale(1.08); }
+  .ai-fab-badge {
+    position: absolute; top: -2px; right: -2px; width: 15px; height: 15px;
+    border-radius: 50%; background: var(--emerald); border: 2px solid #262626;
+  }
+
+  .ai-chat-drawer {
+    position: fixed;
+    bottom: 92px;
+    right: 18px;
+    width: calc(100% - 36px);
+    max-width: 410px;
+    max-height: 76vh;
+    background: #222222;
+    border: 1px solid rgba(129, 140, 248, 0.45);
+    border-radius: 22px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 950;
+  }
+  .ai-chat-drawer.open { display: flex; }
+
+  .ai-header {
+    background: #2c2c2c;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .ai-header h3 { font-family: 'Space Grotesk', sans-serif; font-size: 0.95rem; color: white; }
+  .ai-header span { font-size: 0.7rem; color: #93c5fd; display: block; }
+
+  .ai-quick-actions {
+    display: flex; gap: 6px; padding: 9px 12px; background: #1a1a1a;
+    border-bottom: 1px solid var(--border); overflow-x: auto;
+  }
+  .ai-action-chip {
+    background: rgba(129, 140, 248, 0.16); border: 1px solid rgba(129, 140, 248, 0.35);
+    color: #e0e7ff; padding: 5px 10px; border-radius: 99px; font-size: 0.72rem;
+    font-weight: 600; cursor: pointer; white-space: nowrap;
+  }
+  .ai-action-chip:hover { background: rgba(129, 140, 248, 0.32); }
+
+  .ai-messages {
+    padding: 14px; overflow-y: auto; display: flex; flex-direction: column;
+    gap: 10px; max-height: 340px; font-size: 0.81rem; line-height: 1.52;
+  }
+  .msg-bot {
+    background: #2e2e2e; border: 1px solid var(--border-light);
+    color: #f5f5f5; padding: 11px 13px; border-radius: 14px 14px 14px 4px;
+    align-self: flex-start; max-width: 92%;
+  }
+  .msg-user {
+    background: linear-gradient(135deg, #4f46e5, #2563eb); color: white;
+    padding: 9px 12px; border-radius: 14px 14px 4px 14px; align-self: flex-end; max-width: 85%;
+  }
+
+  .bot-action-group {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; padding-top: 8px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .bot-exec-btn {
+    background: rgba(52, 211, 153, 0.15); border: 1px solid rgba(52, 211, 153, 0.42);
+    color: #6ee7b7; padding: 5px 9px; border-radius: 8px; font-size: 0.72rem;
+    font-weight: 700; cursor: pointer; transition: all 0.2s ease;
+  }
+  .bot-exec-btn:hover { background: var(--emerald); color: #022c22; }
+
+  .ai-input-bar {
+    display: flex; gap: 7px; padding: 10px 12px; border-top: 1px solid var(--border);
+    background: #1a1a1a;
+  }
+  .ai-input-bar input {
+    flex: 1; background: #262626; border: 1px solid var(--border-light);
+    color: white; padding: 8px 11px; border-radius: 10px; font-size: 0.8rem; outline: none;
+  }
+  .ai-send-btn {
+    background: var(--accent-strong); border: none; color: white; padding: 8px 13px;
+    border-radius: 10px; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+  }
+
+  /* Nefes, Ses Mikseri & Checklist */
+  .breath-box {
+    display: flex; flex-direction: column; align-items: center; padding: 14px 10px;
+    background: var(--glass-inner); border: 1px solid var(--border); border-radius: 15px; text-align: center;
+  }
+  .breath-orb-wrap { width: 115px; height: 115px; display: flex; align-items: center; justify-content: center; margin: 6px 0 10px; }
+  .breath-orb {
+    width: 58px; height: 58px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(129, 140, 248, 0.85) 0%, rgba(56, 189, 248, 0.35) 70%, transparent 100%);
+    transition: transform 4s ease-in-out;
+  }
+  .breath-orb.inhale { transform: scale(1.85); transition-duration: 4s; }
+  .breath-orb.hold { transform: scale(1.85); transition-duration: 7s; }
+  .breath-orb.exhale { transform: scale(1.0); transition-duration: 8s; }
+
+  .mixer-row { background: var(--glass-inner); border: 1px solid var(--border); border-radius: 12px; padding: 11px 13px; margin-bottom: 9px; }
+  .mixer-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 7px; }
+  .mixer-label { font-size: 0.82rem; font-weight: 600; color: #e5e5e5; }
+  .mixer-val { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--emerald); font-weight: 600; }
+  input[type="range"] { -webkit-appearance: none; width: 100%; height: 6px; background: #333333; border-radius: 99px; outline: none; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; border-radius: 50%; background: var(--emerald); cursor: pointer; }
+  .binaural-pills { display: flex; gap: 6px; margin-bottom: 8px; }
+  .b-pill { flex: 1; background: #262626; border: 1px solid var(--border); color: var(--muted); padding: 6px; border-radius: 8px; font-size: 0.72rem; font-weight: 600; cursor: pointer; text-align: center; }
+  .b-pill.active { border-color: var(--cyan); color: var(--cyan); background: rgba(56, 189, 248, 0.12); }
+
+  .checklist-progress { height: 6px; background: var(--glass-inner); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+  .checklist-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--emerald)); width: 0%; transition: width 0.3s ease; }
+  .check-list { display: flex; flex-direction: column; gap: 8px; }
+  .check-item { display: flex; align-items: flex-start; gap: 10px; background: var(--glass-inner); border: 1px solid var(--border); padding: 10px 12px; border-radius: 12px; cursor: pointer; }
+  .check-item.done { opacity: 0.55; }
+  .check-item input[type="checkbox"] { width: 17px; height: 17px; margin-top: 2px; accent-color: var(--emerald); }
+  .check-text strong { display: block; font-size: 0.83rem; color: var(--text); }
+  .check-text span { font-size: 0.72rem; color: var(--muted); display: block; margin-top: 2px; }
+
+  /* OLED Gece Modu */
+  #oledOverlay {
+    position: fixed; inset: 0; background: #000000; z-index: 9999;
+    display: none; flex-direction: column; justify-content: center; align-items: center; text-align: center; user-select: none;
+  }
+  #oledOverlay.active { display: flex; }
+  .oled-clock { font-family: 'Space Grotesk', sans-serif; font-size: 5rem; font-weight: 700; color: #450a0a; letter-spacing: 3px; }
+  .oled-sub { color: #7f1d1d; font-size: 0.95rem; margin-top: 8px; }
+  .oled-exit { position: absolute; bottom: 36px; background: transparent; border: 1px solid #450a0a; color: #7f1d1d; padding: 9px 20px; border-radius: 12px; cursor: pointer; font-size: 0.8rem; }
+
+  /* SEKME 5: SABAH HIZLI AYILMA & 5 EGZERSİZ */
+  .wake-hero {
+    background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(30, 30, 30, 0.92));
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    border-radius: 18px;
+    padding: 16px;
+    text-align: center;
+  }
+  .wake-timer-display {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 2.3rem;
+    font-weight: 700;
+    color: var(--micro-yellow);
+    margin: 6px 0;
+  }
+  .wake-active-title {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #ffffff;
+  }
+  .wake-active-desc {
+    font-size: 0.78rem;
+    color: #d4d4d4;
+    margin-top: 4px;
+    line-height: 1.45;
+  }
+  .wake-controls {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .wake-btn-primary {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    color: #141414;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .wake-ex-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .wake-ex-card {
+    background: var(--glass-inner);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .wake-ex-card.running {
+    border-color: var(--micro-yellow);
+    background: rgba(251, 191, 36, 0.12);
+  }
+  .wake-ex-card.completed {
+    border-color: rgba(52, 211, 153, 0.45);
+    opacity: 0.75;
+  }
+  .wake-ex-num {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: rgba(251, 191, 36, 0.16);
+    color: var(--micro-yellow);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.8rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .wake-ex-card.completed .wake-ex-num {
+    background: rgba(52, 211, 153, 0.2);
+    color: var(--emerald);
+  }
+  .ai-status-pill {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .ai-status-pill.ok {
+    background: rgba(52, 211, 153, 0.16);
+    border: 1px solid rgba(52, 211, 153, 0.4);
+    color: var(--emerald);
+  }
+  .ai-status-pill.missing {
+    background: rgba(251, 191, 36, 0.16);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: var(--micro-yellow);
+    cursor: pointer;
+  }
+  .msg-bot ul, .msg-bot ol { padding-left: 16px; margin: 5px 0; }
+  .msg-bot li { margin-bottom: 3px; }
+
+  .wake-ex-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .wake-ex-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+  }
+  .wake-dual-imgs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .wake-img-box {
+    position: relative;
+    height: 138px;
+    border-radius: 10px;
+    overflow: hidden;
+    background: #0e0e12;
+    border: 1px solid #2a2a33;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .wake-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+    display: block;
+  }
+  .wake-img-tag {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    background: rgba(18, 18, 21, 0.85);
+    color: #fbbf24;
+    padding: 2px 6px;
+    border-radius: 5px;
+    border: 1px solid rgba(251, 191, 36, 0.35);
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>✦ REM Uyku Asistanı v6.8</h1>
+      <p>Akustik grafik, etkileşimli YZ koç & 1 saatlik kitap okuma</p>
+    </div>
+    <button class="oled-btn" onclick="toggleOled(true)">🌑 Gece Ekranı</button>
+  </div>
+
+  <!-- Üst Navigasyon -->
+  <div class="main-nav">
+    <button class="nav-btn active" id="navSleep" onclick="switchView('sleep')">🌙 Uyu & Alarm</button>
+    <button class="nav-btn" id="navGraph" onclick="switchView('graph')">📊 Grafiğim</button>
+    <button class="nav-btn" id="navTools" onclick="switchView('tools')">🎛️ Ses & Rutin</button>
+    <button class="nav-btn" id="navRelax" onclick="switchView('relax')">📖 Gece Dinlen</button>
+    <button class="nav-btn" id="navWakeup" onclick="switchView('wakeup')">☀️ Hızlı Ayıl</button>
+  </div>
+
+  <!-- Aktif Alarm Sayacı -->
+  <div class="alarm-bar" id="alarmBar">
+    <div style="font-size:0.78rem; color:#d4d4d4;">
+      Hedef REM Uyanışı: <strong id="alarmTargetText" style="color:white;"></strong> • Ton: <span id="activeAlarmToneLabel" style="color:var(--micro-yellow);">Yumuşak REM Çanı</span>
+    </div>
+    <div class="countdown" id="countdownText">00:00:00</div>
+    <div class="alarm-actions">
+      <button class="oled-btn" onclick="toggleOled(true)">🌑 Ekranı Karart</button>
+      <button class="stop-btn" onclick="cancelAlarm()">Alarmı Durdur / İptal Et</button>
+      <button class="wake-btn-primary" style="padding:8px 13px; font-size:0.78rem;" onclick="cancelAlarm(); switchView('wakeup');">☀️ Uyandım & Ayıl</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SEKME 1: UYUMAYI BAŞLAT, ALARM SESİ & REM HESAPLAYICI      -->
+  <!-- ========================================================= -->
+  <div class="view-section active" id="viewSleep">
+    <div class="sleep-hero-card">
+      <div class="hero-status-pill">
+        <span class="dot-live" id="liveDot"></span>
+        <span id="heroStatusText">Otomatik Uyku & Ses Kaydı Beklemede</span>
+      </div>
+
+      <button class="start-sleep-btn" id="startSleepBtn" onclick="toggleAutoSleepSession()">
+        🌙 Uyumayı Başlat (15 dk Sonra Otomatik Kayıt)
+      </button>
+
+      <div style="font-size:0.74rem; color:var(--muted); margin-top:9px; line-height:1.45;">
+        Gürültü bastırma kapalıdır; oda sessizken <strong>horlama, kombi sesi veya yatakta dönme</strong> olduğunda otomatik sarı kesik atar, <strong>10 sn ses kaydını</strong> saklar ve her 15 sn'de bir veriyi kalıcı kaydeder.
+      </div>
+
+      <div class="session-live-box" id="sessionLiveBox">
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:#d4d4d4;">
+          <span id="sessionPhaseLabel">⏳ Uykuya dalma tamponu: 15:00 kaldı</span>
+          <span id="sessionDbLabel" style="font-family:'JetBrains Mono',monospace; color:var(--cyan);">Ortam: 0 dB</span>
+        </div>
+        <div class="live-bar-preview" id="liveBarPreview">
+          <div class="seg-blue" style="width:100%;"></div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.71rem; color:var(--muted);">
+          <span id="sessionStartClock">Başlangıç: --:--</span>
+          <span id="sessionMicroCounter" style="color:var(--micro-yellow);">Mikro-uyanıklık & Ses Klibi: 0</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>⏱️ REM Uyanış Saati & Alarm Sesi</span>
+        <span class="badge" id="cycleLengthBadge">Döngü: 90 dk</span>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" id="tabSleep" onclick="setMode('sleep')">Şu An / Bu Saatte Yatacağım</button>
+        <button class="tab-btn" id="tabWake" onclick="setMode('wake')">Şu Saatte Kalkmam Lazım</button>
+      </div>
+
+      <div class="row">
+        <label id="timeLabel">Yatış Saati:</label>
+        <div style="display:flex; gap:7px;">
+          <input type="time" id="targetTime" onchange="calculateCycles()">
+          <button class="now-btn" onclick="setNow()">Şimdi</button>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Uykuya dalma süresi (dk):</label>
+        <input type="number" id="fallAsleep" value="15" min="0" max="60" style="width:74px;" onchange="calculateCycles()">
+      </div>
+
+      <p id="resultsTitle" style="font-size:0.78rem; color:var(--muted); margin-top:6px;"></p>
+      <div class="cycles-grid" id="cyclesGrid"></div>
+
+      <div class="alarm-sound-box">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span style="font-size:0.82rem; font-weight:700; color:#e5e5e5;">🔊 Alarm Sesi Seç & Test Et</span>
+          <button class="test-sound-btn" id="testSoundBtn" onclick="togglePreviewSound()">▶ Sesi Test Et</button>
+        </div>
+
+        <div class="sound-grid">
+          <div class="sound-pill active" id="tone_chime" onclick="selectAlarmTone('chime', 'Yumuşak REM Çanı')">🔔 Yumuşak REM Çanı</div>
+          <div class="sound-pill" id="tone_birds" onclick="selectAlarmTone('birds', 'Sabah Kuş Sesleri')">🐦 Sabah Kuş Sesleri</div>
+          <div class="sound-pill" id="tone_digital" onclick="selectAlarmTone('digital', 'Klasik Dijital Bip')">📟 Klasik Dijital Bip</div>
+          <div class="sound-pill" id="tone_siren" onclick="selectAlarmTone('siren', 'Kademeli Uyandırma Sireni')">🚨 Kademeli Uyandırma Sireni</div>
+        </div>
+
+        <div class="custom-mp3-row">
+          <span id="customMp3Name" style="font-size:0.74rem; color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+            Özel ses dosyası seçilmedi (.mp3 / .wav)
+          </span>
+          <button class="now-btn" style="padding:5px 10px; font-size:0.73rem; white-space:nowrap;" onclick="document.getElementById('mp3Input').click()">📂 MP3 Seç</button>
+          <input type="file" id="mp3Input" accept="audio/*" style="display:none;" onchange="handleCustomMp3(event)">
+        </div>
+      </div>
+
+      <div class="info-strip">
+        <span>☕ Yarınki son kahve sınırı:</span>
+        <strong id="caffeineCutoff">--:--</strong>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SEKME 2: KALICI UYKU GRAFİĞİ + SES KAYDI + REM PUANLAMA   -->
+  <!-- ========================================================= -->
+  <div class="view-section" id="viewGraph">
+    <div class="card">
+      <div class="card-title">
+        <span>📊 Kalıcı Uyku Zaman Çizelgesi</span>
+        <div style="display:flex; gap:6px;">
+          <button class="oled-btn" style="padding:5px 9px; font-size:0.7rem;" onclick="exportData()">💾 Yedekle</button>
+          <button class="oled-btn" style="padding:5px 9px; font-size:0.7rem;" onclick="clearAllHistory()">🗑️ Temizle</button>
+        </div>
+      </div>
+
+      <div class="legend-bar">
+        <div class="legend-items">
+          <div class="legend-item"><span class="swatch-blue"></span> Kesintisiz Uyku</div>
+          <div class="legend-item"><span class="swatch-yellow"></span> Mikro-Uyanıklık (Tıkla Dinle)</div>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="sum-card">
+          <div class="sum-val" id="sumAvgSleep" style="color:#60a5fa;">0.0 sa</div>
+          <div class="sum-lbl">Ort. Net Uyku</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-val" id="sumAvgMicro" style="color:var(--micro-yellow);">0.0</div>
+          <div class="sum-lbl">Ort. Mikro-Uyanma</div>
+        </div>
+        <div class="sum-card">
+          <div class="sum-val" id="sumEfficiency" style="color:var(--emerald);">%0</div>
+          <div class="sum-lbl">Uyku Verimliliği</div>
+        </div>
+      </div>
+
+      <div class="tabs" style="margin-bottom:12px;">
+        <button class="tab-btn active" id="tabWeekly" onclick="setGraphRange('weekly')">📅 Haftalık Grafik (Son 7 Gün)</button>
+        <button class="tab-btn" id="tabMonthly" onclick="setGraphRange('monthly')">🗓️ Aylık Grafik (Son 30 Gün)</button>
+      </div>
+
+      <div class="graph-list" id="graphListContainer"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SEKME 3: SES KALKANI, 4-7-8 NEFES & CHECKLIST             -->
+  <!-- ========================================================= -->
+  <div class="view-section" id="viewTools">
+    <div class="card">
+      <div class="card-title">
+        <span>🫁 4-7-8 Uykuya Geçiş Nefes Rehberi</span>
+        <button class="now-btn" id="breathToggleBtn" onclick="toggleBreathing()">Başlat</button>
+      </div>
+      <div class="breath-box">
+        <div class="breath-orb-wrap"><div class="breath-orb" id="breathOrb"></div></div>
+        <div style="font-family:'Space Grotesk',sans-serif; font-weight:700;" id="breathLabel">Nabzı Düşürmek İçin Başlat'a Bas</div>
+        <div style="font-family:'JetBrains Mono',monospace; font-size:0.74rem; color:var(--cyan); margin-top:3px;" id="breathSub">4 sn Al • 7 sn Tut • 8 sn Ver (5 Döngü)</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🎛️ Kombi Kalkanı & Binaural Beats</span>
+        <span class="badge" id="sleepTimerStatus">Süresiz</span>
+      </div>
+
+      <div class="mixer-row">
+        <div class="mixer-top">
+          <span class="mixer-label">🌊 Derin Brown Noise (Kombi Takırtı Kesici)</span>
+          <span class="mixer-val" id="valBrown">%0</span>
+        </div>
+        <input type="range" id="sliderBrown" min="0" max="1" step="0.02" value="0" oninput="setChannelVol('brown', this.value)">
+      </div>
+
+      <div class="mixer-row">
+        <div class="mixer-top">
+          <span class="mixer-label">🌧️ Yumuşak Yağmur (Pink Noise)</span>
+          <span class="mixer-val" id="valPink">%0</span>
+        </div>
+        <input type="range" id="sliderPink" min="0" max="1" step="0.02" value="0" oninput="setChannelVol('pink', this.value)">
+      </div>
+
+      <div class="mixer-row">
+        <div class="mixer-top">
+          <span class="mixer-label">🔥 Uzak Şömine / Rüzgar Uğultusu</span>
+          <span class="mixer-val" id="valRumble">%0</span>
+        </div>
+        <input type="range" id="sliderRumble" min="0" max="1" step="0.02" value="0" oninput="setChannelVol('rumble', this.value)">
+      </div>
+
+      <div class="mixer-row" style="border-color: rgba(56, 189, 248, 0.25);">
+        <div class="mixer-top">
+          <span class="mixer-label">🧠 Binaural Beats (Beyin Dalgası Senkronu)</span>
+          <span class="mixer-val" id="valBinaural" style="color:var(--cyan);">%0</span>
+        </div>
+        <div class="binaural-pills">
+          <div class="b-pill active" id="pillDelta" onclick="setBinauralMode('delta')">Delta 2.5 Hz (Derin Uyku)</div>
+          <div class="b-pill" id="pillTheta" onclick="setBinauralMode('theta')">Theta 5.5 Hz (REM / Gevşeme)</div>
+        </div>
+        <input type="range" id="sliderBinaural" min="0" max="1" step="0.02" value="0" oninput="setBinauralVol(this.value)">
+      </div>
+
+      <div class="row" style="margin-top:10px; margin-bottom:0;">
+        <label>Otomatik Kapanma (Sleep Timer):</label>
+        <select id="sleepTimerSelect" onchange="setSleepTimer(this.value)">
+          <option value="0">Sabaha kadar açık</option>
+          <option value="30">30 dk sonra kapat</option>
+          <option value="45">45 dk sonra kapat</option>
+          <option value="60">60 dk sonra kapat</option>
+          <option value="90">1 REM döngüsü (90 dk)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>✅ Verimli Uyku Hazırlık Checklist'i</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="badge" id="checkCountBadge">0 / 7</span>
+          <button class="oled-btn" style="padding:4px 8px; font-size:0.7rem;" onclick="resetChecklist()">Sıfırla</button>
+        </div>
+      </div>
+      <div class="checklist-progress"><div class="checklist-bar" id="checklistBar"></div></div>
+      <div class="check-list" id="checklistContainer"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SEKME 4: GECE DİNLEN (1 SAATLİK KİTAP OKUMA + YER İMİ)    -->
+  <!-- ========================================================= -->
+  <div class="view-section" id="viewRelax">
+    <div class="card">
+      <div class="card-title">
+        <span>📜 Kehribar Gece Okuma (1 Saatlik Kitaplar)</span>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="oled-btn" style="padding:4px 8px; font-size:0.7rem; border-color:rgba(217,119,6,0.5); color:#fbbf24;" onclick="saveManualBookmarkAtCenter()">🔖 Kaldığım Yeri Kaydet</button>
+          <button class="oled-btn" style="padding:4px 7px; font-size:0.7rem;" onclick="changeReaderFont(-0.06)">A-</button>
+          <button class="oled-btn" style="padding:4px 7px; font-size:0.7rem;" onclick="changeReaderFont(0.06)">A+</button>
+          <button class="now-btn" style="padding:5px 9px; font-size:0.72rem;" id="autoScrollBtn" onclick="toggleAmberAutoScroll()">▶ Yavaş Kaydır</button>
+        </div>
+      </div>
+
+      <div class="row" style="margin-bottom:9px;">
+        <select id="articleSelect" style="width:100%;" onchange="loadAmberArticle()">
+          <option value="0">1. Okyanus Haritacılığı, Boylam Problemi ve Deniz Kronometreleri (~60 dk)</option>
+          <option value="1">2. Subarktik Tayga Ormanları ve Likenlerin Ekosistem Mühendisliği (~60 dk)</option>
+          <option value="2">3. Antik Roma Su Kemerleri: Hidrolik Eğim, Tüneller ve Sifonlar (~60 dk)</option>
+          <option value="3">4. Zamanın Mekanik Ölçümü: Eşapmanlar, Sarkaçlar ve Pandül Yayları (~60 dk)</option>
+          <option value="4">5. Abisal Okyanus Tabanları, Deniz Karı ve Paleoklimatoloji Arşivleri (~60 dk)</option>
+        </select>
+      </div>
+
+      <!-- En Son Kaldığın Yer Banner'ı -->
+      <div class="bookmark-banner" id="bookmarkBanner">
+        <span id="bookmarkBannerText">🔖 En son burada kalmıştın: Sayfa 1 • Paragraf #1</span>
+        <button class="bookmark-jump-btn" onclick="jumpToSavedBookmark()">📍 Kaldığım Yere Git</button>
+      </div>
+
+      <div class="reader-meta-bar">
+        <span id="readerPageIndicator">📖 Sayfa 1 / 42</span>
+        <span id="readerWordStats">📝 ~15.000 kelime • ~60 dk</span>
+      </div>
+
+      <div class="amber-reader-box" id="amberReaderBox" onscroll="handleReaderScroll()"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🧩 Çözüm Doğrulamalı Gece Sudokusu</span>
+        <div style="display:flex; gap:6px;">
+          <button class="oled-btn" style="padding:4px 8px; font-size:0.7rem;" onclick="initSudoku(6)">6x6 Hafif</button>
+          <button class="oled-btn" style="padding:4px 8px; font-size:0.7rem;" onclick="initSudoku(9)">9x9 Klasik</button>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.74rem; color:var(--muted); margin-bottom:6px;">
+        <span>Hata hakkı sınırsızdır, ancak yanlış hücreye yanlış sayı yerleşmez.</span>
+        <span id="sudokuStatusBadge" style="color:var(--emerald); font-family:'JetBrains Mono',monospace;"></span>
+      </div>
+
+      <div class="sudoku-board" id="sudokuBoard"></div>
+      <div class="numpad-row" id="sudokuNumpad"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- SEKME 5: SABAH HIZLI AYILMA & YATAKTAN ÇIKIŞ PROTOKOLÜ    -->
+  <!-- ========================================================= -->
+  <div class="view-section" id="viewWakeup">
+    <div class="card">
+      <div class="card-title">
+        <span>☀️ 5 Hızlı Ayılma Egzersizi (3.5 Dakikada Zinde Ol)</span>
+        <span class="badge" id="wakeExProgressBadge">0 / 5 Tamamlandı</span>
+      </div>
+
+      <div class="wake-hero">
+        <div style="font-size:0.72rem; color:#fde047; font-weight:700; letter-spacing:0.4px;" id="wakeActiveStepLabel">HAREKET 1 / 5 • YATAKTAN KALK & BAŞLA</div>
+        <div class="wake-active-title" id="wakeActiveTitle">1. Tam Vücut Kol & Göğüs Esnetme</div>
+        <div class="wake-timer-display" id="wakeTimerDisplay">00:40</div>
+        <div class="wake-active-desc" id="wakeActiveDesc">Yatağın kenarında ayağa kalk, kollarını tavana uzatıp parmak uçlarında yüksel ve 4 derin nefesle göğüs kafesini aç.</div>
+        <div class="wake-controls">
+          <button class="wake-btn-primary" id="wakeStartBtn" onclick="toggleWakeWorkout()">▶ 5 Hareketi Başlat</button>
+          <button class="oled-btn" onclick="nextWakeExercise()">⏭ Sonraki Hareket</button>
+          <button class="oled-btn" onclick="resetWakeWorkout()">↺ Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="wake-ex-list" id="wakeExerciseList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>🚀 Yataktan Hızlı Çıkış & Ayılma Listesi</span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span class="badge" id="wakeCheckBadge">0 / 6</span>
+          <button class="oled-btn" style="padding:4px 8px; font-size:0.7rem;" onclick="resetWakeChecklist()">Sıfırla</button>
+        </div>
+      </div>
+      <div class="checklist-progress"><div class="checklist-bar" id="wakeChecklistBar"></div></div>
+      <div class="check-list" id="wakeChecklistContainer"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================================================= -->
+<!-- SAĞ ALT YUVARLAK YZ UYKU KOÇU BALONU & EYLEM MOTORU       -->
+<!-- ========================================================= -->
+<button class="ai-fab" onclick="toggleAiDrawer()" title="Uykucu YZ Uyku Koçu">
+  <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <path d="M18 26 C18 14, 34 8, 48 14 C44 18, 42 22, 46 26 Z" fill="#6366f1" stroke="#e0e7ff" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="50" cy="15" r="4.5" fill="#fde047"/>
+  <rect x="16" y="23" width="32" height="6" rx="3" fill="#e0e7ff"/>
+  <circle cx="32" cy="39" r="14" fill="#fde68a" stroke="#1e1b4b" stroke-width="2"/>
+  <path d="M24 38 Q27 41 30 38" stroke="#1e1b4b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <path d="M34 38 Q37 41 40 38" stroke="#1e1b4b" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+  <circle cx="22.5" cy="41.5" r="2" fill="#fb7185" opacity="0.6"/>
+  <circle cx="41.5" cy="41.5" r="2" fill="#fb7185" opacity="0.6"/>
+  <ellipse cx="32" cy="45" rx="2.4" ry="3" fill="#1e1b4b"/>
+  <text x="46" y="34" fill="#fde047" font-size="11" font-weight="800" font-family="sans-serif">z</text>
+  <text x="53" y="26" fill="#c7d2fe" font-size="9" font-weight="800" font-family="sans-serif">Z</text>
+</svg>
+  <span class="ai-fab-badge"></span>
+</button>
+
+<div class="ai-chat-drawer" id="aiChatDrawer">
+  <div class="ai-header">
+    <div>
+      <h3>😴 Uykucu Uyku Koçu <span id="sleepAiStatusPill" class="ai-status-pill missing" onclick="requestHubProfileModal()">🔑 API Gir</span></h3>
+      <span>Uyku verilerinle canlı Gemini analizi + hızlı araç kısayolları</span>
+    </div>
+    <button onclick="toggleAiDrawer()" style="background:transparent; border:none; color:#d4d4d4; font-size:1.15rem; cursor:pointer;">✕</button>
+  </div>
+
+  <div class="ai-quick-actions">
+    <button class="ai-action-chip" onclick="runAiScenario('stressed')">😰 Stresliyim / Uyuyamıyorum</button>
+    <button class="ai-action-chip" onclick="runAiScenario('cant_wake')">🥱 Sabah Uyanamıyorum</button>
+    <button class="ai-action-chip" onclick="runAiScenario('last_night')">📊 Son Gecemi Analiz Et</button>
+    <button class="ai-action-chip" onclick="runAiScenario('noise')">🔊 Ses / Horlama Çözümü</button>
+  </div>
+
+  <div class="ai-messages" id="aiMessagesBox">
+    <div class="msg-bot">
+      Selam! Gece ses ve REM analizlerinin yanında o anki durumuna göre seni uygulama içinde doğru araca yönlendirebilirim.<br>
+      Örneğin <strong>"Stresliyim uyuyamıyorum"</strong>, <strong>"Sabah uyanamıyorum"</strong> veya <strong>"Dün gece neden uyandım?"</strong> yazabilirsin.
+    </div>
+  </div>
+
+  <div class="ai-input-bar">
+    <input type="text" id="aiUserInput" placeholder="Örn: Stresliyim uyuyamıyorum / Uyanamıyorum..." onkeydown="if(event.key==='Enter') sendAiUserMsg()">
+    <button class="ai-send-btn" onclick="sendAiUserMsg()">Gönder</button>
+  </div>
+</div>
+
+<!-- Tam Ekran Gece Modu (OLED) -->
+<div id="oledOverlay">
+  <div class="oled-clock" id="oledClock">00:00</div>
+  <div class="oled-sub" id="oledAlarmInfo">Alarm kurulu değil</div>
+  <button class="oled-exit" onclick="toggleOled(false)">Gündüz Arayüzüne Dön</button>
+</div>
+
+<script>
+  const defaultChecklist = [
+    { id: 'c1', title: '30 dakika önce ekranları kes', desc: 'Mavi ışık melatonin salgısını %50 baskılar; yatakta telefon kaydırmayı bırak.', done: false },
+    { id: 'c2', title: 'Elini, yüzünü ve ayaklarını serin/ılık suyla yıka', desc: 'Vücut çekirdek ısısını düşürerek uykuya geçiş sinyalini hızlandırır.', done: false },
+    { id: 'c3', title: 'Odayı tamamen zifiri karanlık yap', desc: 'Modem/kasa LED ışıklarını kapat, perdeleri tam çek.', done: false },
+    { id: 'c4', title: 'Odayı 2-3 dakika havalandır ve serin tut (16-19°C)', desc: 'Sıcak ve havasız oda derin uykuyu böler.', done: false },
+    { id: 'c5', title: 'Kombi ses kalkanını (Brown Noise) aç', desc: 'Ani takırtıların mikro-uyanıklık yaratmasını engelle.', done: false },
+    { id: 'c6', title: 'Son kafeinin üzerinden en az 6-7 saat geçtiğinden emin ol', desc: 'Kahve, çay ve kolayı akşam saatlerinde kesmiş ol.', done: false },
+    { id: 'c7', title: 'Yatmadan önce 1 bardak su iç (fazlasını değil)', desc: 'Gece susuzluktan veya tuvalet için uyanmayı önle.', done: false }
+  ];
+
+  const defaultWakeChecklist = [
+    { id: 'w1', title: 'Ayaklarını hemen yere bas ve 1 büyük bardak su iç', desc: 'Gece boyu susuz kalan beyni ve metabolizmayı 60 saniyede ateşler.', done: false },
+    { id: 'w2', title: 'Perdeyi aç ve 2-5 dk doğal gün ışığına bak', desc: 'Retinadan gelen sabah ışığı melatonini kesip kortizol uyanışını başlatır.', done: false },
+    { id: 'w3', title: 'Yüzünü ve ense kökünü soğuk suyla yıka', desc: 'Soğuk şoku vagus sinirini ve sempatik uyanıklık sistemini tetikler.', done: false },
+    { id: 'w4', title: 'Yukarıdaki 5 Hızlı Ayılma Egzersizini tamamla', desc: 'Kalp atışını hafifçe yükselterek beyne oksijen pompalar, uyku sersemliğini söker.', done: false },
+    { id: 'w5', title: 'Yatağı hemen topla ve geri uzanma kuralını uygula', desc: 'Yatağa 5 dakika daha uzanmak yeni bir uyku döngüsü başlatıp daha ağır uyanmana yol açar.', done: false },
+    { id: 'w6', title: 'İlk kahveyi uyanıştan 60-90 dk sonrasına bırak', desc: 'Adenozin doğal olarak temizlenmeden kafein almak öğleden sonra ani enerji çöküşü yapar.', done: false }
+  ];
+
+  const WAKE_IMG_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+
+  const WAKE_EXERCISES = [
+    {
+      id: 'we1', name: '1. Tam Vücut Kol & Göğüs Esnetme', duration: 40,
+      target: 'Omurga & Akciğer Açma',
+      photos: ['Shoulder_Stretch/0.jpg', 'Shoulder_Stretch/1.jpg'],
+      desc: 'Yatağın kenarında ayağa kalk, kollarını tavana uzatıp parmak uçlarında yüksel; 4 derin nefesle göğüs kafesini aç.'
+    },
+    {
+      id: 'we2', name: '2. Yerinde Hafif Sıçrama / Jumping Jacks', duration: 45,
+      target: 'Nabız & Kan Dolaşımı',
+      photos: ['Star_Jump/0.jpg', 'Star_Jump/1.jpg'],
+      desc: 'Orta tempoda kolları yukarı açıp kapatarak sıçra (ses istemiyorsan hızlı tempolu yerinde adım + kol açma yap).'
+    },
+    {
+      id: 'we3', name: '3. Vücut Ağırlığı Squat (15-20 Tekrar)', duration: 45,
+      target: 'Büyük Bacak Kasları & Uyanıklık',
+      photos: ['Bodyweight_Squat/0.jpg', 'Bodyweight_Squat/1.jpg'],
+      desc: 'Büyük bacak kaslarını çalıştırmak beyne en hızlı kan akışını gönderir. Dik sırtla kontrollü inip kalk.'
+    },
+    {
+      id: 'we4', name: '4. Boyun, Omuz Çevirme & Kedi-İnek', duration: 40,
+      target: 'Tutulma Giderme',
+      photos: ['Cat_Stretch/0.jpg', 'Cat_Stretch/1.jpg'],
+      desc: 'Omuzlarını 10 kez geriye dairesel çevir, ardından ellerini dizlerine koyup sırtını kambur-düz yaparak omurgayı uyandır.'
+    },
+    {
+      id: 'we5', name: '5. 20 Hızlı Enerji Nefesi (Körük Nefesi)', duration: 35,
+      target: 'Oksijen & Zihin Açma',
+      photos: ['Standing_Toe_Touches/0.jpg', 'Standing_Toe_Touches/1.jpg'],
+      desc: 'Burundan kısa ve canlı nefes al, ağızdan güçlü ver. Son nefeste 5 saniye tut ve tamamen boşalt — artık zindesin!'
+    }
+  ];
+
+  const baseBookBlueprints = [
+    {
+      title: "Okyanus Haritacılığı, Boylam Problemi ve Deniz Kronometreleri",
+      chapters: [
+        {
+          h: "Bölüm I: Gökyüzü Gözlemleri ve Boylamın Kadim Sırrı",
+          p: [
+            "Açık okyanuslarda bir geminin enlemini hesaplamak, antik Fenikeli ve Yunan denizcilerden bu yana görece kolay bir işlemdi. Kuzey yarımkürede kutup yıldızının ufuk çizgisiyle yaptığı açı doğrudan geminin ekvatora olan uzaklığını verirdi. Güney yarımkürede ise Güneyhaçı takımyıldızı veya öğle vaktinde güneşin ulaştığı en yüksek nokta sekstant yardımıyla ölçülerek aynı sonuca ulaşılırdı. Ancak boylamın, yani doğu-batı eksenindeki konumun kesin olarak belirlenmesi, denizcilik tarihinin en çetin bilimsel ve mühendislik problemlerinden biri olarak yüzyıllar boyunca çözümsüz kaldı.",
+            "Boylam hesabı temelde basit bir zaman karşılaştırmasına dayanır. Dünya kendi ekseni etrafında yirmi dört saatte üç yüz altmış derece döndüğüne göre, her bir saatlik zaman farkı on beş derecelik boylam farkına karşılık gelir. Ekvator üzerinde bir derecelik boylam yaklaşık yüz on bir kilometre uzunluğundadır. Dolayısıyla bir kaptanın açık denizde bulunduğu noktayı birkaç kilometrelik hassasiyetle bilebilmesi için, gemideki yerel öğle vaktini ölçtüğü anda başlangıç meridyenindeki tam saati saniyesi saniyesine bilmesi gerekiyordu.",
+            "16. ve 17. yüzyıllarda bu soruna çözüm bulmak amacıyla iki farklı bilimsel okul ortaya çıktı. Gökbilimciler, gökyüzünü dev bir saat kadranı olarak kullanmayı öneriyordu. Ayın arka plandaki sabit yıldızlara göre hareketini veya Jüpiter'in uydularının gezegenin gölgesine girip çıkma anlarını içeren astronomik tablolar hazırlanmıştı. Ne var ki dalgalı bir gemi güvertesinde teleskopla Jüpiter'in uydularını izlemek neredeyse imkansızdı. Ay mesafesi yöntemi ise tek bir konum tespiti için sekstantla üç ayrı açı ölçümü yapılmasını, ardından logaritma ve küresel trigonometri cetvelleriyle dört saate varan kağıt kalem hesaplamalarını zorunlu kılıyordu.",
+            "1707 yılında İngiliz donanmasına ait dört savaş gemisinin Scilly Adaları açıklarında kayalıklara çarparak batması ve yaklaşık iki bin denizcinin hayatını kaybetmesi, boylam sorununu ulusal bir güvenlik meselesine dönüştürdü. Kaptanlar sisli havada yaptıkları ölü hesap tahminlerinde yalnızca birkaç günlük akıntı sapmasını gözden kaçırmış ve kendilerini açık denizde sanırken kayalıklara sürüklenmişlerdi. Bu felaketin ardından 1714 yılında İngiliz Parlamentosu Boylam Yasası'nı çıkararak, okyanus aşırı bir yolculukta boylamı yarım derece hata payıyla belirleyebilecek yöntemi geliştirene yirmi bin sterlin ödül vaat etti."
+          ]
+        },
+        {
+          h: "Bölüm II: Sarkaçların Çaresizliği ve John Harrison'ın İlk Denemeleri",
+          p: [
+            "17. yüzyılın ortalarında Hollandalı bilim insanı Christiaan Huygens, sarkaçlı saatleri icat ederek karadaki zaman ölçümünde devrim yaratmıştı. Ancak sarkaçlı bir saatin doğru çalışabilmesi için yerçekimi ivmesinin sabit kalması ve saatin hiçbir dış sarsıntıya maruz kalmaması gerekiyordu. Açık denizdeki bir gemide ise durum tam tersiydi. Geminin dalgalar üzerindeki yalpalaması sarkacın salınım periyodunu bozuyor, ekvatordan kutuplara doğru gidildikçe Dünya'nın basıklığı nedeniyle değişen yerçekimi ivmesi saatin hızlanmasına veya yavaşlamasına yol açıyordu. Ayrıca tropik bölgelerdeki yüksek nem ahşap parçaları şişiriyor, sıcaklık değişimleri metal dişlileri genleştiriyor ve tuzlu deniz havası çelik zemberekleri paslandırıyordu.",
+            "Yorkshire bölgesinde yetişmiş kendi kendini yetiştirmiş bir marangoz ve saat ustası olan John Harrison, okyanus koşullarına dayanıklı mekanik bir zaman ölçer yapmaya karar verdi. Harrison ilk olarak ahşap dişlilerle çalışan ve hiç yağlama gerektirmeyen kule saatleri inşa ederek ün kazanmıştı. Peygamber ağacı adı verilen ve kendi doğal reçinesini salgılayan tropik bir sert ağaç türünü dişli çarklarda kullanarak sürtünmeyi ve yağın soğuk havalarda donma riskini ortadan kaldırmıştı. Sıcaklık değişimlerini telafi etmek için ise pirinç ve çelik çubukları birbirine paralel bağlayarak ızgara sarkaç mekanizmasını icat etti.",
+            "Harrison 1730 yılında Londra'ya giderek fikirlerini Kraliyet Astronomu Edmond Halley'e sundu ve ünlü saat ustası George Graham'dan mali destek aldı. Beş yıllık titiz bir çalışmanın ardından H1 adını verdiği ilk deniz saatini tamamladı. Otuz dört kilogram ağırlığındaki bu pirinç makine, sarkaç yerine birbirine zıt yönde salınan ve sarmal yaylarla birbirine bağlanan iki büyük dambıl biçimli denge çubuğuna sahipti. Gemi hangi yöne yatarsa yatsın, iki çubuğun zıt hareketi atalet kuvvetlerini dengeliyor ve zaman ölçümünün bozulmasını engelliyordu. 1736 yılında Lizbon'a yapılan deneme seferinde H1, dönüş yolunda kaptanın tahminlerinden altmış mil daha isabetli bir konum vererek ilk sınavını başarıyla geçti.",
+            "Buna rağmen mükemmeliyetçi bir zanaatkar olan Harrison, H1'in seri üretime uygun olmadığını düşünerek ödül komitesinden daha gelişmiş modeller inşa etmek için ek ödenek talep etti. 1739'da tamamladığı H2 daha ağır ve karmaşık bir yapıya sahipti. Ancak İspanya ile patlak veren savaş nedeniyle deneme seferine çıkamadı ve Harrison bu modelde de merkezkaç kuvvetlerinin salınım hızını hafifçe etkilediğini fark ederek kendi tasarımını rafa kaldırdı. Ardından tam on dokuz yıl boyunca üzerinde çalışacağı H3 modeline odaklandı. H3'te bimetallik sıcaklık dengeleyici şeridi ve sürtünmeyi en aza indiren kafesli rulman bilyelerini icat etti."
+          ]
+        },
+        {
+          h: "Bölüm III: H4 Deniz Kronometresi ve Karayipler Seferi",
+          p: [
+            "Harrison H3 üzerinde çalışırken, küçük ve yüksek frekansla titreşen bir cep saati mekanizmasının büyük ve ağır deniz saatlerinden çok daha kararlı çalışabileceğini fark etti. Londra'daki ünlü saat ustası John Jefferys'e kendisi için özel bir cep saati yaptırdı ve bu saatin olağanüstü hassasiyetinden ilham alarak H4 adını verdiği başyapıtını tasarladı. Çapı yalnızca on üç santimetre olan H4, gümüş kasalı dev bir cep saatini andırıyordu. İçerisinde elmas yataklar üzerinde dönen minik dişliler, sabit kuvvet sağlayan özel bir remontoire düzeneği ve saniyede beş vuruş yapan yüksek hızlı bir denge çarkı bulunuyordu.",
+            "1761 yılının Kasım ayında yaşlılığı nedeniyle sefere katılamayan Harrison'ın yerine oğlu William, H4'ü yanına alarak Deptford limanından Jamaika'ya doğru yola çıktı. Seksen bir gün süren zorlu Atlantik geçişinin ardından gemi Port Royal limanına ulaştığında, H4'ün başlangıç meridyenine göre yalnızca beş tam onda bir saniye geri kaldığı tespit edildi. Bu değer, ekvatorda yaklaşık bir deniz milinden bile az bir boylam hatasına karşılık geliyordu. Yasanın öngördüğü otuz deniz millik sınırın otuz kat daha üzerinde bir hassasiyet yakalanmıştı.",
+            "Ancak Boylam Komitesi'ndeki bazı gökbilimciler bu başarının tesadüfi olabileceğini öne sürerek ödülün tamamını vermeyi reddetti ve ikinci bir deneme seferi talep etti. 1764 yılında Barbados adasına yapılan ikinci seferde H4 kırk yedi günlük yolculuk boyunca ortalama günde saniyenin onda birinden bile az sapma gösterdi. Bu başarının ardından saat ustası Larcum Kendall, H4'ün birebir kopyası olan K1 modelini üretti. Ünlü kaşif Kaptan James Cook, ikinci ve üçüncü Pasifik keşif seferlerinde K1 kronometresini kullandı ve seyir defterinde bu cihazı asla yanılmayan sadık rehberimiz olarak tanımladı."
+          ]
+        },
+        {
+          h: "Bölüm IV: 19. Yüzyıl Hidrografi Seferleri ve Deniz Tabanı Ölçümleri",
+          p: [
+            "Deniz kronometresinin yaygınlaşmasıyla birlikte 19. yüzyılın başlarında okyanus haritacılığı tamamen bilimsel bir disipline dönüştü. İngiliz Donanması Hidrografi Dairesi, Kaptan Francis Beaufort'un yönetiminde tüm dünya denizlerinin kıyı şeritlerini, sığlıklarını, mercan resiflerini ve dip akıntılarını haritalamak üzere onlarca araştırma gemisi görevlendirdi. Bu gemilerin en ünlülerinden biri, genç doğa bilimci Charles Darwin'i de taşıyan ve Kaptan Robert FitzRoy komutasındaki HMS Beagle idi.",
+            "O dönemde deniz tabanının derinliğini ölçmek için kullanılan yöntem hem sabır hem de fiziksel güç gerektiriyordu. İskandil kurşunu adı verilen on beş kilogram ağırlığındaki konik kurşun bloklar, yüzlerce kulaç uzunluğundaki kenevir halatların ucuna bağlanırdı. Kurşunun altındaki oyuk kısma don yağı sürülürdü. Halat denize salınıp kurşun tabana çarptığında, dip yapısındaki kum, çakıl, kırık deniz kabukları veya ince kil tabakası don yağına yapışarak yüzeye çıkarılırdı. Haritacılar her ölçüm noktasının yanına yalnızca derinliği değil, aynı zamanda ince gri kum veya koyu çamur gibi taban niteliklerini de kısaltmalarla işlerdi.",
+            "Kıyı şeritlerinin çiziminde ise nirengi ağı kurulurdu. Sahildeki belirgin burunlara, yüksek kayalıklara veya kilise kulelerine teodolit cihazlarıyla açı ölçümleri yapılır, gemideki kronometrelerden alınan boylam verileriyle bu üçgen ağları birleştirilirdi. Gelgit tablolarının oluşturulması için ise limanlara yerleştirilen ölçüm direklerindeki su seviyesi gece gündüz demeden her on beş dakikada bir kayıt altına alınırdı."
+          ]
+        }
+      ],
+      encyclopedicAddendum: [
+        {
+          topic: "Deniz Kronometresi Bakımı ve Gimbal Süspansiyon Mekanizması",
+          facts: [
+            "Gemilerde kullanılan deniz kronometreleri, pirinçten üretilmiş çift eksenli gimbal halkaları içerisine yerleştirilerek gemi hangi açıyla yalpalarsa yalpalasın kadranın daima yerçekimi vektörüne dik konumda kalması sağlanırdı.",
+            "Zemberek yayının boşaldıkça daha zayıf itme kuvveti uygulamasını telafi etmek amacıyla fusee adı verilen konik kasnak ve mikroskobik zincir mekanizması dişli çarklara sabit tork aktarırdı.",
+            "Uzun okyanus seferlerinde tek bir kronometreye güvenmek yerine üç adet kronometre aynı kamarada tutulur ve günlük sapma oranları birbirleriyle karşılaştırılarak hangi saatin hızlandığı veya yavaşladığı üçlü çapraz kontrolle tespit edilirdi.",
+            "Sıcaklık değişimlerinin denge çarkının çapını genişletip salınım periyodunu yavaşlatmasını önlemek için bimetallik kesik denge çarkı kullanılırdı; dış katmanı pirinç iç katmanı çelik olan bu halka ısındıkça içe doğru bükülerek atalet momentini sabit tutardı.",
+            "Kronometrelerin kurma işlemi her sabah tam saat sekizde vardiya subayı tarafından aynı sayıda anahtar turuyla gerçekleştirilir ve kurma işleminin unutulmaması kaptana verilen en kritik günlük rapordu.",
+            "Limanlara varıldığında gözlemevlerinin yüksek kulelerinden tam öğle vaktinde düşürülen zaman küreleri sayesinde gemi kaptanları dürbünle bakarak kronometrelerinin toplam birikmiş hatasını sıfırlamadan deftere kaydederlerdi."
+          ]
+        },
+        {
+          topic: "Tarihi Deniz Fenerleri, Fresnel Mercekleri ve Sis Çanları",
+          facts: [
+            "1822 yılında Fransız fizikçi Augustin-Jean Fresnel, ağır ve kalın cam bloklar yerine eşmerkezli prizmatik cam halkalardan oluşan basamaklı mercek sistemini geliştirerek fener ışığının kırk kilometre öteden görülmesini sağladı.",
+            "Her deniz fenerine kendine özgü bir ışık karakteristiği verilirdi; örneğin on saniyede bir iki beyaz çakım yapan fener ile beş saniyede bir kırmızı ışık veren komşu fener gece karanlığında kaptanlara hangi burunda olduklarını bildirirdi.",
+            "Mercek düzeneğinin sürtünmesiz dönmesini sağlamak amacıyla tonlarca ağırlıktaki pirinç kafes sıvı cıva dolu dairesel bir teknenin üzerinde yüzdürülür ve aşağıya sarkıtılan bir ağırlık mekanizmasıyla döndürülürdü.",
+            "Yoğun sis bastırdığında ışık demetleri yetersiz kaldığı için kıyı istasyonlarında basınçlı buhar düdükleri, sualtı çanları ve barutlu sis topları belirli dakikalarda ateşlenerek sesin havadaki ve sudaki yayılma hızı farkından mesafe ölçülürdü.",
+            "Açık denizdeki sığ kum banklarını işaretlemek için demirlenen fener gemileri, şiddetli kış fırtınalarında dahi demir taramamak için mantar biçimli özel ağır çapalarla deniz tabanına sabitlenirdi."
+          ]
+        },
+        {
+          topic: "Kutup Keşifleri, Buzul Navigasyonu ve Manyetik Sapma Haritaları",
+          facts: [
+            "Manyetik kuzey kutbu ile coğrafi kuzey kutbu aynı noktada bulunmadığı için denizciler pusula ibresinin gösterdiği yön ile gerçek kuzey arasındaki varyasyon açısını sürekli güncellemek zorundaydı.",
+            "Demir gövdeli buharlı gemilerin yaygınlaşmasıyla birlikte gemi gövdesinin kendi manyetik alanı pusulaları saptırmaya başladı; bu sorunu çözmek için pusula sehpasının iki yanına Flinders çubuğu ve yumuşak demir küreler monte edildi.",
+            "Kutup denizlerinde buzulların arasına sıkışma tehlikesine karşı keşif gemilerinin gövdeleri meşe kerestesinden çift katlı inşa edilir ve pruva kısımları kalın demir levhalarla kaplanarak buz kırma basıncına dayanıklı hale getirilirdi.",
+            "Kutup gecelerinde güneş ve ufuk çizgisi görünmediğinde denizciler yapay ufuk adı verilen cıva dolu sığ bir tepsi kullanarak yıldızların cıva yüzeyindeki yansıması ile gerçek konumu arasındaki açıyı sekstantla ölçerlerdi.",
+            "Okyanus akıntılarının haritalanması amacıyla şişelerin içine tarih, enlem ve boylam yazılı kağıtlar konularak denize bırakılır ve aylarca sonra başka kıtalarda kıyıya vuran şişelerin koordinatları hidrografi arşivlerine işlenirdi."
+          ]
+        }
+      ]
+    },
+    {
+      title: "Subarktik Tayga Ormanları ve Likenlerin Ekosistem Mühendisliği",
+      chapters: [
+        {
+          h: "Bölüm I: İki Farklı Alem Arasındaki Sessiz İttifak",
+          p: [
+            "Kuzey yarımkürenin yüksek enlemlerinde uzanan subarktik tayga ormanları ve ağaç sınırının ötesindeki tundra düzlükleri, yılın sekiz ila dokuz ayı boyunca dondurucu soğukların ve karanlığın hüküm sürdüğü zorlu ekosistemlerdir. Bu uçsuz bucaksız coğrafyanın kaya yüzeylerini, yaşlı ladin gövdelerini ve donmuş toprak örtüsünü halı gibi kaplayan likenler, biyoloji dünyasının en ilginç ortak yaşam örneklerini oluşturur. Dışarıdan bakıldığında tek bir bitkiyi andıran liken, gerçekte bir mantar ile fotosentez yapabilen yeşil alg veya siyanobakterinin milyonlarca yıl önce kurduğu kalıcı bir biyolojik ittifaktır.",
+            "Bu ortaklıkta iş bölümü kusursuz bir denge üzerine kuruludur. Yapının yaklaşık yüzde doksanını oluşturan mantar lifleri, dış dünyaya karşı koruyucu bir kabuk örer; yağmur suyunu, çiyi ve havadaki nemi sünger gibi emerek içerideki hassas alg hücrelerinin kurumasını önler. Ayrıca salgıladığı zayıf organik asitler sayesinde üzerinde tutunduğu granit veya bazalt kayaları mikroskobik düzeyde çözerek mineral açığa çıkarır. İç katmanda güvenli bir mikro-iklimde barınan alg hücreleri ise güneş ışığını kullanarak karbondioksit ve sudan şeker molekülleri üretir ve bu besinin büyük kısmını mantar ortağıyla paylaşır.",
+            "Son yıllarda yapılan moleküler genetik araştırmalar, bu ikili yapının içinde çoğu zaman üçüncü bir ortağın daha bulunduğunu ortaya koymuştur. Likenin dış kabuğunda yer alan mikroskobik mayalar, zararlı mikroorganizmalara ve otçul böceklere karşı kimyasal savunma bileşikleri üreterek koloninin yüzyıllar boyunca bozulmadan kalmasına yardımcı olur."
+          ]
+        },
+        {
+          h: "Bölüm II: Milimetrik Büyüme ve Bin Yıllık Zaman Ölçeği",
+          p: [
+            "Likenlerin metabolizması, bulundukları ortamın nem ve sıcaklık koşullarına doğrudan bağımlıdır. Kök sistemleri, iletim demetleri ve su kaybını önleyen mumsu yaprak yüzeyleri bulunmadığı için ortam kuruduğunda liken de hızla su kaybeder. Hücre içindeki su oranı yüzde beşin altına düştüğünde organizma kriptobiyoz adı verilen derin bir uyku durumuna geçer. Bu evrede fotosentez ve hücresel solunum tamamen durur; liken dokunulduğunda ufalanabilecek kadar kırılgan ve kuru bir kabuk görünümü alır.",
+            "Kış aylarında Sibirya veya Kanada'nın kuzeyinde hava sıcaklığı eksi elli dereceye düştüğünde bile uyku halindeki likenler donma hasarına uğramaz. Hücre içindeki serbest su miktarı neredeyse sıfıra indiği için hücre zarlarını parçalayacak buz kristalleri oluşmaz. İlkbaharda karlar erimeye başladığında veya sabah sisi çöktüğünde, kuru liken dokusu kendi ağırlığının on katına kadar suyu dakikalar içinde emer, yumuşar, canlı yeşil veya turuncu tonlarına bürünür ve güneş ışığıyla birlikte derhal fotosenteze yeniden başlar.",
+            "Yılın büyük bölümünü donmuş veya kurumuş halde geçirdikleri için kabuksu likenlerin büyüme hızı inanılmaz derecede yavaştır. Arktik kaya yüzeylerinde yaşayan harita likeni türü, yılda yalnızca sıfır tam onda iki ila sıfır tam onda beş milimetre kadar çap genişlemesi gösterir. Bu yavaş tempo nedeniyle çapı yirmi santimetreye ulaşmış dairesel bir liken kolonisinin yaşı bin ila iki bin yıl arasında değişebilir."
+          ]
+        },
+        {
+          h: "Bölüm III: Kış Besin Zinciri ve Toprak Oluşumu",
+          p: [
+            "Tayga ve tundra ekosistemlerinde kış mevsimi geldiğinde otsu bitkilerin tamamı kar örtüsünün altında yok olur. Bu dönemde ren geyikleri ve karibu sürüleri için hayatta kalmanın tek yolu, ren geyiği likeni adı verilen süngerimsi ve beyazımsı çalı likenleridir. Kalın kar tabakasının altında bile keskin koku alma duyularıyla liken yataklarını tespit eden ren geyikleri, geniş toynaklarıyla karı kazarak bu besine ulaşır.",
+            "Ekolojik açıdan likenlerin en kritik görevi ise çıplak kayaların üzerinde ilk toprak tabakasını başlatan öncü canlılar olmalarıdır. Volkanik lav akıntılarının soğuduğu veya buzulların geri çekilerek çıplak granit bıraktığı alanlarda hiçbir bitki tohumu tutunamaz. Rüzgarla taşınan liken sporları ve parçacıkları kaya gözeneklerine yerleşir; salgıladıkları liken asitleri kayanın yüzeyini yavaş yavaş aşındırarak ince mineral tozları oluşturur."
+          ]
+        }
+      ],
+      encyclopedicAddendum: [
+        {
+          topic: "Permafrost Tabakası, Donmuş Toprak Dinamiği ve Boreal Karbon Döngüsü",
+          facts: [
+            "Tayga ormanlarının altındaki toprak katmanı yılın en az iki yılı boyunca kesintisiz sıfır derecenin altında kalan permafrost adı verilen donmuş zemin tabakasıyla kaplıdır.",
+            "Yaz aylarında yalnızca yüzeydeki otuz ila seksen santimetrelik aktif tabaka çözülür; alttaki geçirimsiz buz tabakası suyun derinlere sızmasını engellediği için kuzey ormanlarında milyonlarca sığ turba bataklığı ve gölcük oluşur.",
+            "Boreal ormanlar ve altlarındaki turba yatakları, dünya üzerindeki tüm tropikal yağmur ormanlarının toplamından daha fazla organik karbonu donmuş bitki kalıntıları halinde bünyesinde depolar.",
+            "Kara ladin ve melez çamı gibi kuzey iğne yapraklı ağaçları, derin kazık kökler yerine donmuş tabakanın hemen üzerindeki sığ aktif katmanda yatay olarak yayılan geniş kök ağları geliştirirler.",
+            "Kışın donma ve yazın çözülme döngüleri topraktaki taşları yüzeye doğru iterek tundra düzlüğünde doğal altıgen taş halkaları ve poligon desenleri meydana getirir."
+          ]
+        },
+        {
+          topic: "Kuzey Memelilerinin Kış Adaptasyonları ve Metabolik Tasarruf",
+          facts: [
+            "Kutup tilkisi ve kar tavşanı gibi türler sonbaharda kürk ve tüy örtülerini tamamen değiştirerek melaninsiz, içi hava dolu beyaz kıllarla kaplanır; bu hava boşlukları mükemmel bir ısı yalıtımı sağlar.",
+            "Ren geyiklerinin burun boşluklarında yer alan karmaşık sarmal kemik yapıları, solunan eksi kırk derecelik havayı akciğerlere ulaşmadan vücut sıcaklığına yaklaştırır ve nefes verirken nemi geri tutar.",
+            "Boz ayılar kış uykusu sırasında kalp atış hızlarını dakikada kırk beşten sekiz atıma kadar düşürürler ancak vücut sıcaklıkları yalnızca birkaç derece azalır; bu sayede tehlike anında hızla uyanabilirler.",
+            "Küçük kemirgenler olan lemmingler kış boyunca kar tabakasının en altında, toprağın hemen üzerinde açtıkları subnivean tünellerde yaşar; kalın kar örtüsü dışarıdaki dondurucu rüzgarı keserek tünel içini sıfır derece civarında tutar.",
+            "Ağaçkakanlar ve baştankaralar sonbahar boyunca topladıkları binlerce çam tohumunu ve böcek larvasını ağaç kabuklarının yarıklarına saklar ve kış ortasında gelişmiş uzamsal hafızalarıyla bu zulaların yerini bulurlar."
+          ]
+        },
+        {
+          topic: "Liken Kimyası, Doğal Boyar Maddeler ve Hava Kalitesi Biyoindikatörleri",
+          facts: [
+            "Likenler yalnızca bu ortak yaşama özgü olan ve başka hiçbir canlı grubunda bulunmayan binden fazla sekonder metabolit bileşiği sentezler; usnik asit bunların en bilinen doğal antibakteriyel maddesidir.",
+            "Yüksek rakımlarda ve kutup bölgelerinde yaşayan likenler, yoğun morötesi güneş ışınlarına karşı kendilerini korumak amacıyla parlak sarı parietin veya turuncu karotenoid pigmentleri üretirler.",
+            "Kökleri olmadığı için tüm mineral ve suyu doğrudan yağmurdan ve havadan emen likenler, atmosferdeki kükürt dioksit ve ağır metal kirliliğine karşı son derece hassastır.",
+            "Sanayi bölgelerinin çevresinde önce çalımsı likenler, ardından yapraksı likenler yok olur; bu nedenle bilim insanları bir ormandaki liken çeşitliliğini sayarak son elli yılın hava kirliliği haritasını çıkarabilirler.",
+            "Geleneksel İskoç yün dokumacılığında taş yüzeylerden kazınan kayalık likenleri fermente edilerek hiçbir kimyasal mordan gerektirmeden derin mor, pas kırmızısı ve kehribar tonlarında kalıcı boyalar elde edilirdi."
+          ]
+        }
+      ]
+    },
+    {
+      title: "Antik Roma Su Kemerleri: Hidrolik Eğim, Tüneller ve Sifonlar",
+      chapters: [
+        {
+          h: "Bölüm I: Yerçekimiyle Çalışan Devasa Su Şebekesi",
+          p: [
+            "İmparatorluk döneminin zirvesinde bir milyonu aşan nüfusa ulaşan Roma şehri, günlük yaşamını, hamamlarını, çeşmelerini ve kanalizasyon sistemini sürdürebilmek için muazzam miktarda temiz suya ihtiyaç duyuyordu. Modern anlamda elektrikli veya buharlı yüksek basınçlı pompaların bulunmadığı antik çağda, Roma mühendisleri bu sorunu yalnızca yerçekimi kuvvetini kullanarak çözdü. Şehrin çevresindeki tepelerde ve dağ eteklerinde yer alan berrak kaynak suları, kilometrelerce uzanan yapay kanallar aracılığıyla kente taşındı.",
+            "MÖ 312 yılında inşa edilen ilk su kemeri Aqua Appia'dan MS 226 yılında tamamlanan Aqua Alexandrina'ya kadar Roma kentine toplam on bir büyük su kemeri hattı bağlandı. Bu hatların toplam uzunluğu beş yüz kilometreyi aşıyor ve şehre günde yaklaşık bir milyon metreküp su ulaştırıyordu. Kişi başına düşen günlük su miktarı, günümüzdeki pek çok modern Avrupa başkentinin tüketim ortalamasının bile üzerindeydi.",
+            "Bir su kemerinin başarılı çalışabilmesi için başlangıç noktasındaki kaynak ile şehirdeki dağıtım deposu arasında kesintisiz, tek yönlü ve son derece hassas hesaplanmış bir eğim bulunması gerekiyordu. Eğim gereğinden fazla dik tutulursa suyun akış hızı artıyor, bu da kanal içindeki su geçirmez sıva tabakasını hızla aşındırarak yapının çökmesine yol açıyordu. Tersine, eğim çok düşük bırakılırsa su durgunlaşıyor, kireç ve tortu birikimi kanalı tıkıyordu."
+          ]
+        },
+        {
+          h: "Bölüm II: Chorobates Terazisi ve Yeraltı Tünel Mühendisliği",
+          p: [
+            "Roma mimarı Vitruvius, De Architectura adlı eserinde ideal su kanalı eğiminin her yüz metrede yaklaşık yirmi ila elli santimetre arasında olması gerektiğini belirtir. Bu denli küçük bir yükseklik farkını on milyonlarca metrelik bir hat boyunca hatasız koruyabilmek için mühendisler chorobates adı verilen özel bir arazi ölçüm aleti geliştirdiler. Altı metre uzunluğunda sağlam bir ahşap kirişten oluşan bu cihazın üst yüzeyinde bir buçuk metre uzunluğunda su dolu bir oluk yer alıyordu. Rüzgarlı havalarda uçlardaki şakül ipleri sallandığı için mühendisler oluktaki su yüzeyinin iki uca eşit mesafede olup olmadığına bakarak mutlak yatay düzlemi saptıyorlardı.",
+            "Günümüzde Roma su kemerleri denildiğinde akla genellikle vadilerin üzerinden yükselen görkemli taş kemer köprüler gelir. Oysa gerçekte toplam su yolunun yaklaşık yüzde sekseni yeraltına açılan taş kaplı tünellerden ilerliyordu. Yeraltı tünelleri suyu yaz sıcağındaki buharlaşmadan, kış donlarından ve düşman ordularının sabotajlarından koruyordu. Ayrıca bir tepenin etrafından dolanmak yerine içinden tünel kazmak hattın eğimini sabit tutmayı kolaylaştırıyordu.",
+            "Tünel kazımında putei adı verilen dikey havalandırma ve erişim bacaları kullanılırdı. Her otuz beş ila yetmiş metrede bir yüzeye açılan bu dikey kuyular sayesinde, tünelin hem kazı artıkları yukarı çekiliyor hem de işçilere temiz hava ve ışık sağlanıyordu. Daha da önemlisi, iki farklı bacadan birbirine doğru kazı yapan ekipler, yüzeyden sarkıtılan şakül ipleri ve geometrik hizalama yöntemleri sayesinde yerin onlarca metre altında santimetrelik sapmalarla tam ortada buluşabiliyordu."
+          ]
+        },
+        {
+          h: "Bölüm III: Ters Sifonlar ve Kentsel Dağıtım Mimarisi",
+          p: [
+            "Su hattı derin ve geniş bir vadiyle karşılaştığında, kırk veya elli metreden daha yüksek kemer köprüler inşa etmek hem ekonomik açıdan imkansız hem de deprem riski nedeniyle tehlikeliydi. Bu noktada Roma mühendisleri akışkanlar mekaniğinin temel ilkelerinden biri olan bileşik kaplar prensibini uygulayarak ters sifon sistemini devreye soktular. Vadi yamacına ulaşan su, yüksekteki bir havuzda toplanır ve kurşun veya taş borularla vadinin tabanına kadar indirilirdi.",
+            "Kapalı boru sistemi içindeki yüksek hidrostatik basınca dayanabilmesi için borular kalın kurşun levhaların kıvrılıp lehimlenmesiyle üretilir ve vadi tabanında venter adı verilen alçak bir taş köprü üzerinden geçirilirdi. Suyun kendi basıncıyla karşı yamaca tırmanarak bir miktar alçaktaki alıcı havuza ulaşması sağlanırdı. Hava kabarcıklarının boruları patlatmasını önlemek için en alçak noktalara basınç tahliye vanaları yerleştirilirdi.",
+            "Su nihayet Roma şehrinin surlarına ulaştığında, üç bölmeli ana dağıtım deposuna dökülürdü. Depo tasarımı öylesine akılcıydı ki su seviyesi düştüğünde dahi öncelik sıralaması otomatik olarak işlerdi. En alttaki borular halkın ücretsiz yararlandığı kamusal çeşmelere kesintisiz su verirken, orta seviyedeki borular imparatorluk hamamlarını besler, yalnızca su seviyesinin en yüksek olduğu dönemlerde taşan üst kanal ise vergi ödeyen zengin villaların özel hatlarına su aktarırdı."
+          ]
+        }
+      ],
+      encyclopedicAddendum: [
+        {
+          topic: "Opus Signinum Sıvası, Puzolanik Beton ve Traverten Kireç Birikimi",
+          facts: [
+            "Su kanallarının iç duvarları ve tabanı, kireç harcının içine ezilmiş pişmiş tuğla ve kiremit kırıkları karıştırılarak elde edilen opus signinum adlı su geçirmez kırmızımsı bir sıva ile kaplanırdı.",
+            "Kanalın taban ile yan duvarlarının birleştiği doksan derecelik köşeler çeyrek daire biçiminde pahlanarak su basıncının köşeleri çatlatması ve tortu birikmesi engellenirdi.",
+            "Vezüv Yanardağı çevresinden çıkarılan volkanik kül olan puzolana ile karıştırılan Roma betonu, su altında dahi kimyasal reaksiyona girerek sertleşir ve yüzyıllar içinde kristalleşerek daha da dayanıklı hale gelirdi.",
+            "Kireçli kaynak sularının aktığı kanalların iç yüzeyinde her yıl birkaç milimetre kalınlığında kalsiyum karbonat tabakası birikirdi; bakım ekipleri her beş yılda bir tünellere girerek bu kireç kabuklarını keskilerle kazırlardı.",
+            "Su kemerlerinin kente girmeden önceki son kilometrelerinde piscina limaria adı verilen geniş ve derin çökeltme havuzları inşa edilir, suyun hızı burada yavaşlatılarak kum ve çamurun dibe çökmesi sağlanırdı."
+          ]
+        },
+        {
+          topic: "Sextus Julius Frontinus ve Su Yönetimi Standartları",
+          facts: [
+            "MS 97 yılında Roma'nın su işleri sorumlusu olarak atanan devlet adamı Sextus Julius Frontinus, De Aquaeductu adlı eserinde tüm kemerlerin debisini, boru çaplarını ve kaçak su kullanım yöntemlerini kayıt altına aldı.",
+            "Frontinus, su dağıtımında standart ölçüm birimi olarak quinaria adı verilen ve çapı yaklaşık iki tam onda üç santimetre olan kurşun boru kesitini yasal ölçü kabul etti.",
+            "Bazı toprak sahiplerinin ana depodan çıkan borulara yasadışı olarak daha geniş ağızlı bronz bağlantı parçaları takarak devletten gizli su çaldıklarını tespit edip tüm resmi bağlantı nozullarını damgalattı.",
+            "Bir su kemerinin kesintisiz bakımını sağlamak amacıyla her kemerin güzergahı boyunca sağında ve solunda on beşer ayaklık arazi kamulaştırılır ve bu şeride ağaç dikilmesi veya bina yapılması kesin olarak yasaklanırdı.",
+            "Su kemerlerinden taşan fazla su boşa akıtılmaz, şehrin altındaki Cloaca Maxima adı verilen dev yeraltı kanalizasyon sistemine yönlendirilerek sokak atıklarının Tiber Nehri'ne taşınmasında kullanılırdı."
+          ]
+        },
+        {
+          topic: "Roma Hamamlarının Hipokaust Isıtma Sistemi ve Termal Mühendislik",
+          facts: [
+            "Büyük imparatorluk hamamlarında su kemerlerinden gelen soğuk su, önce soğukluk havuzlarını besler, ardından dev bronz kazanların bulunduğu ocak odasına aktarılırdı.",
+            "Hipokaust adı verilen yerden ısıtma sisteminde hamam zemini küçük tuğla sütunların üzerine oturtulur ve odun fırınlarından çıkan sıcak duman zeminin altından ve duvar içindeki pişmiş toprak borulardan dolaştırılırdı.",
+            "Sıcak su kazanları üç kademeli olarak yerleştirilirdi; en üstteki soğuk su kazanı alttaki ılık kazanı, o da doğrudan ateşin üzerindeki kaynar su kazanını besleyerek ısı kaybını en aza indirirdi.",
+            "Hamamların yüksek tonozlu tavanlarında oluşan su buharının damlayarak yıkananların üzerine soğuk su düşürmesini önlemek için tavan sıvasına dikey oluklar açılır ve yoğuşan buhar duvarlardan aşağı süzülürdü.",
+            "Kırsal bölgelerde inşa edilen Gard Köprüsü gibi üç katlı su kemerlerinde en alt kat arabaların ve yayaların geçebileceği bir köprü olarak tasarlanırken en üst kat yalnızca kapalı su kanalını taşırdı."
+          ]
+        }
+      ]
+    },
+    {
+      title: "Zamanın Mekanik Ölçümü: Eşapmanlar, Sarkaçlar ve Pandül Yayları",
+      chapters: [
+        {
+          h: "Bölüm I: Kesintisiz Enerjiyi Eşit Parçalara Bölmek",
+          p: [
+            "Güneş saatleri bulutlu havalarda ve geceleri işlevsiz kalırken, su saatleri kış aylarında donuyor ve suyun viskozitesi sıcaklığa göre değiştiği için tutarsız sonuçlar veriyordu. Ortaçağ Avrupa'sında manastırların günlük dua vakitlerini ve şehir meydanlarındaki ticaret saatlerini düzenli olarak duyurabilmesi için tamamen mekanik bir zaman ölçere ihtiyaç duyuldu. Mekanik bir saatin önündeki en temel fiziksel engel, asılı bir ağırlığın veya kurulu bir yayın sahip olduğu potansiyel enerjiyi tek seferde hızla boşaltmasını önlemekti.",
+            "Bu enerjiyi kontrollü, düzenli ve eşit zaman aralıklarıyla salıveren mekanizmaya eşapman adı verilir. 13. yüzyılın sonlarında geliştirilen ilk mekanik eşapman sistemi mil ve kanatlı eşapman idi. Bu düzende testere dişli bir çark, dikey bir mil üzerindeki iki metal palete sırayla çarparak üstteki yatay bir denge çubuğunu bir sağa bir sola savuruyordu. Çubuğun uçlarına asılan küçük ağırlıklar içeri veya dışarı kaydırılarak saatin hızı kabaca ayarlanabiliyordu. Ancak bu sistemin doğal bir salınım frekansı yoktu; ağırlığın sürtünmesi veya yağın kalınlaşması saatin günde on beş ila otuz dakika sapmasına neden oluyordu."
+          ]
+        },
+        {
+          h: "Bölüm II: Galileo'nun Gözlemi ve Huygens'in Sarkaç Devrimi",
+          p: [
+            "1583 yılında genç İtalyan bilim insanı Galileo Galilei, Pisa Katedrali'ndeki ayin sırasında tavandan asılı bronz bir avizenin hava akımıyla sallanmasını izlerken tarihsel bir fizik yasasını fark etti. Avizenin salınım genişliği zamanla küçülse bile, bir tam gidiş-geliş süresi değişmiyordu. Kendi nabzını kullanarak süreyi ölçen Galileo, sarkacın periyodunun salınım açısına veya ucundaki ağırlığın kütlesine değil, yalnızca ipin uzunluğuna bağlı olduğunu keşfetti.",
+            "Galileo yaşamının son yıllarında görme yetisini kaybetmiş olmasına rağmen oğluyla birlikte sarkaçlı bir saat tasarımı çizdi; ancak bu tasarımı hayata geçiren isim 1656 yılında Hollandalı fizikçi Christiaan Huygens oldu. Huygens sarkacı doğrudan saat dişlilerine bağlayarak zaman ölçümündeki günlük hata payını on beş dakikadan on beş saniyenin altına indirdi. Birkaç yıl sonra İngiliz saat ustası William Clement'in geliştirdiği çapa eşapman, sarkacın çok daha dar açılarla salınmasına imkan tanıdı. Dar açılı salınım, sarkacın dairesel hatasını ortadan kaldırarak uzun sarkacın saniyede bir vuruş yapmasını ve hassasiyetin günde birkaç saniyeye inmesini sağladı."
+          ]
+        },
+        {
+          h: "Bölüm III: Pandül Teli ve Kuartz Kristaline Uzanan Yol",
+          p: [
+            "Sarkaçlı saatler evler ve gözlemevleri için kusursuzdu, ancak taşınabilir cep saatlerinde sarkacın kullanılması imkansızdı. 1675 yılında hem Christiaan Huygens hem de İngiliz bilim insanı Robert Hooke birbirinden bağımsız olarak pandül teli adı verilen ince spiral yayı icat ettiler. İnsan saçından daha ince olan bu çelik yay, denge çarkının merkezine bağlanarak çarkın tıpkı bir sarkaç gibi düzenli bir ritimle ileri geri salınmasını sağladı. Böylece cep saatleri yelkovan ibresine kavuştu ve dakikalar günlük yaşamın bir parçası haline geldi.",
+            "20. yüzyıla gelindiğinde mekanik eşapmanların yerini piezoelektrik özelliğe sahip kuartz kristalleri aldı. Küçük bir pil yardımıyla elektrik akımı verilen diyapazon biçimli kuartz kristali, saniyede tam 32.768 kez titreşir. Elektronik bir devre bu titreşimleri ikiye bölerek saniyede bir darbe üretir. Böylece bin yıllık mekanik arayış, mikroskobik bir kristal titreşiminin kusursuz sessizliğine evrilmiş oldu."
+          ]
+        }
+      ],
+      encyclopedicAddendum: [
+        {
+          topic: "Yakut Taş Yataklar, Sürtünme Azaltma ve Swiss Lever Eşapman",
+          facts: [
+            "1704 yılında İsviçreli matematikçi Nicolas Fatio de Duillier, metal dişli millerinin çelik yuvalarda hızla aşınmasını önlemek için delinmiş doğal yakut ve safir taşlarını yatak olarak kullanma patentini aldı.",
+            "Sentetik korindon kristalinin üretilmesiyle birlikte kaliteli mekanik saatlerin en çok sürtünen on yedi ila yirmi beş mil noktasına mikroskobik yakut taşlar yerleştirilerek yağın kuruması ve metal aşınması önlendi.",
+            "1755 yılında Thomas Mudge tarafından icat edilen serbest manivelalı eşapman, denge çarkının salınımının büyük bölümünde dişli çarklardan tamamen bağımsız hareket etmesini sağlayarak zaman ölçüm hassasiyetini zirveye taşıdı.",
+            "Denge çarkının çarpmalara karşı kırılmasını önlemek için geliştirilen Incabloc şok emici sistemi, yakut yatağı lir biçimli esnek bir yay yuvasına oturtarak darbe anında milin hafifçe esneyip yerine dönmesini sağlar.",
+            "Otomatik kurmalı mekanik saatlerde bileğin her hareketiyle serbestçe dönen yarım daire biçimli ağır tungsten rotor, çift yönlü dişliler aracılığıyla ana zembereği sürekli kurulu tutar."
+          ]
+        },
+        {
+          topic: "Invar Alaşımı, Antimagnetik Silisyum Yaylar ve Astronomik Regülatörler",
+          facts: [
+            "İsviçreli fizikçi Charles Edouard Guillaume, yüzde otuz altı nikel ve yüzde altmış dört demirden oluşan ve sıcaklık değişimlerinde neredeyse hiç genleşmeyen Invar alaşımını keşfederek 1920 Nobel Fizik Ödülü'nü kazandı.",
+            "Invar sarkaç çubukları ve Elinvar pandül yayları sayesinde gözlemevi saatleri mevsimsel oda sıcaklığı farklarından etkilenmeden yılda yalnızca birkaç saniyelik sapma değerlerine ulaştı.",
+            "Modern mekanik saatçilikte çelik pandül yaylarının yerini alan monokristal silisyum yaylar, manyetik alanlardan kesinlikle etkilenmez, korozyona uğramaz ve yağlama gerektirmez.",
+            "Yerçekiminin dikey duran bir cep saatinde denge çarkının ağırlık merkezini hafifçe çekerek yarattığı konumsal hataları gidermek için Abraham-Louis Breguet 1801 yılında tüm eşapman kafesini dakikada bir tur döndüren Tourbillon mekanizmasını icat etti.",
+            "1921 yılında William Hamilton Shortt tarafından geliştirilen çift sarkaçlı elektromanyetik saat, vakumlu bir cam silindir içinde salınan ana sarkaç ile zamanı gösteren ikincil sarkacı senkronize ederek kuartz saatler öncesindeki en hassas mekanik zaman standardı oldu."
+          ]
+        },
+        {
+          topic: "Atom Saatleri, Sezyum-133 Geçiş Frekansı ve Uluslararası Zaman Standartları",
+          facts: [
+            "1967 yılında Uluslararası Birimler Sistemi saniyenin tanımını Dünya'nın dönüşünden ayırarak sezyum-133 atomunun iki enerji seviyesi arasındaki 9.192.631.770 mikrodalga titreşim süresine eşitledi.",
+            "Dünya'nın kendi ekseni etrafındaki dönüşü gelgit sürtünmeleri nedeniyle milisaniyeler düzeyinde yavaşladığı için atom saatleri ile astronomik güneş zamanı arasındaki farkı kapatmak amacıyla belirli yıllarda artık saniye eklenir.",
+            "Stronsiyum ve iterbiyum atomlarını lazer ışınlarıyla mutlak sıfıra yakın sıcaklıklarda hapseden optik kafes atom saatleri, evrenin on dört milyar yıllık yaşı boyunca bile bir saniyeden az sapacak hassasiyete ulaşmıştır.",
+            "Küresel uydu konumlandırma sistemlerindeki uyduların üzerinde bulunan atom saatleri, hem yüksek hızdan kaynaklanan özel görelilik yavaşlaması hem de zayıf yerçekiminden kaynaklanan genel görelilik hızlanması için her gün mikro-saniye düzeyinde düzeltilir."
+          ]
+        }
+      ]
+    },
+    {
+      title: "Abisal Okyanus Tabanları, Deniz Karı ve Paleoklimatoloji Arşivleri",
+      chapters: [
+        {
+          h: "Bölüm I: Güneş Işığının Ulaşmadığı Abisal Düzlükler",
+          p: [
+            "Dünya yüzeyinin yaklaşık yüzde altmışını kaplayan derin okyanus tabanları, kıta sahanlıklarının bittiği ve kıta yamacının sona erdiği üç bin ila altı bin metre derinliklerde yer alan uçsuz bucaksız abisal düzlüklerden oluşur. Güneş ışığının yalnızca ilk iki yüz metrelik fotik bölgeye nüfuz edebildiği okyanuslarda, abisal taban mutlak bir karanlık içindedir. Su sıcaklığı yıl boyunca sabit bir ila üç santigrat derece arasında kalır ve yüzeydeki fırtınaların yarattığı dev dalgalar bu derinliklerde hiç hissedilmez.",
+            "Yüksek hidrostatik basınç ve besin kıtlığı nedeniyle bu bölgelerde yaşam son derece yavaş bir metabolizmayla sürer. Ancak bu sessiz ve durağan ortam, gezegenimizin jeolojik ve iklimsel geçmişini kaydeden en kesintisiz doğal arşiv olma özelliğini taşır."
+          ]
+        },
+        {
+          h: "Bölüm II: Deniz Karı ve Pelajik Çamurların Birikimi",
+          p: [
+            "Okyanusun güneş alan üst katmanlarında yaşayan milyarlarca mikroskobik plankton, alg, foraminifer ve radyolarya öldüğünde, kalsiyum karbonat veya silis yapılı mikroskobik kabukları yerçekiminin etkisiyle derinliklere doğru süzülmeye başlar. Dalgıçların ve derin deniz araştırma denizaltılarının far ışığında yavaşça yağan kar tanelerine benzettiği bu sürekli organik yağışa deniz bilimciler deniz karı adını verir.",
+            "Bir kabuk parçasının yüzeyden dört bin metre derinlikteki abisal tabana ulaşması haftalar hatta aylar sürebilir. Tabana ulaşan bu kalıntılar, kıtalardan rüzgarlarla taşınan ince volkanik kil tozlarıyla birleşerek pelajik çamur katmanlarını oluşturur. Akıntıların son derece zayıf olduğu bu derin düzlüklerde tortul birikim hızı son derece yavaştır; bin yıllık bir zaman diliminde tabanda yalnızca bir ila üç santimetre kalınlığında yeni bir katman birikir."
+          ]
+        },
+        {
+          h: "Bölüm III: Derin Deniz Karotları ve Geçmiş İklimlerin Okunması",
+          p: [
+            "Paleoklimatoloji uzmanları, özel araştırma gemilerinden okyanus tabanına indirdikleri ağır çelik borular yardımıyla deniz tabanından onlarca metre uzunluğunda silindirik çamur örnekleri çıkarırlar. Çıkarılan her bir metre tortul tabakası, okyanusun ve atmosferin on binlerce yıl önceki durumuna açılan bir zaman penceresidir.",
+            "Bilim insanları bu katmanların içindeki mikroskobik foraminifer kabuklarında bulunan oksijen izotoplarının oranını kütle spektrometresiyle analiz ederler. Dünya buzul çağlarına girdiğinde, hafif olan Oksijen-16 izotopu okyanuslardan buharlaşarak kıtalar üzerindeki devasa buz tabakalarında hapsolur ve deniz suyundaki ağır Oksijen-18 oranı artar. Foraminifer canlıları kabuklarını inşa ederken suyun o anki izotop oranını bünyelerine kaydettikleri için, derin deniz çamurları incelenerek son birkaç milyon yıl içinde Dünya'nın kaç kez buzul çağına girdiği büyük bir kesinlikle okunabilmektedir."
+          ]
+        }
+      ],
+      encyclopedicAddendum: [
+        {
+          topic: "Kalsiyum Karbonat Telafi Derinliği ve Silisli Radyolarya Çamurları",
+          facts: [
+            "Okyanuslarda derinlik arttıkça hidrostatik basınç yükselir ve su sıcaklığı düşer; bu iki etken deniz suyunun daha fazla karbondioksit çözerek hafif asidik hale gelmesine yol açar.",
+            "Yaklaşık dört bin beş yüz metre derinlikteki kalsiyum karbonat telafi derinliğinin altında kireçtaşı kabuklar tamamen çözünür; bu nedenle en derin okyanus çukurlarında yalnızca çözünmeye dirençli silis kabuklu diyatom ve radyolarya çamurları birikir.",
+            "Abisal taban üzerinde milyonlarca yıl boyunca çekirdek bir köpekbalığı dişi veya bazalt kırıntısının etrafında eşmerkezli katmanlar halinde büyüyen manganez yumruları, her milyon yılda yalnızca birkaç milimetre kalınlaşır.",
+            "Kıta yamaçlarında biriken tortulların depremlerle tetiklenerek saatte yetmiş kilometre hızla aşağı kaydığı bulanıklık akıntıları, denizaltı kanyonlarını oyar ve tabanda kademeli tortul katmanlar bırakır.",
+            "Okyanus ortası sırtlarında yer kabuğunun iki yana ayrılmasıyla yeni bazaltik okyanus tabanı oluşur ve bu sırtlardan uzaklaştıkça üzerindeki tortul tabakasının kalınlığı ve yaşı düzenli olarak artar."
+          ]
+        },
+        {
+          topic: "Hidrotermal Bacalar, Kemosentez ve Karanlık Biyosfer",
+          facts: [
+            "1977 yılında Alvin araştırma denizaltısıyla Galapagos yarığında keşfedilen hidrotermal bacalar, magma odalarının ısıttığı üç yüz elli santigrat derecelik mineral zengini suları okyanus tabanına püskürtür.",
+            "Güneş ışığının tamamen yokluğunda bu bacaların çevresindeki mikroorganizmalar, sudaki hidrojen sülfür gazını oksitleyerek enerji üreten kemosentez mekanizmasıyla besin zincirinin temelini oluştururlar.",
+            "Ağızları ve sindirim sistemleri bulunmayan dev tüp solucanları, vücutlarındaki özel organlarda barındırdıkları milyarlarca kemosentetik bakteri sayesinde üç metre boya ulaşabilirler.",
+            "Abisal bölgelerde yaşayan fener balıkları ve derin deniz kalamarları, hücrelerindeki lusiferin molekülünün oksijenle tepkimeye girmesi sonucu soğuk mavi ışık üreten biyolüminesans özelliğini avlanmak ve iletişim kurmak için kullanırlar.",
+            "Okyanus yüzeyinden dibe çöken bir balina leşi, abisal düzlükte onlarca yıl sürecek yerel bir vaha ekosistemi başlatır; kemiklerin içindeki yağları parçalayan özel solucan türleri iskeleti tamamen eritene kadar bu bölgede yaşar."
+          ]
+        },
+        {
+          topic: "Termohalin Dolaşım, Küresel Okyanus Taşıyıcı Bandı ve İklim Dengesi",
+          facts: [
+            "Kuzey Atlantik'te Grönland ve Norveç denizlerinde soğuyan ve deniz buzu oluşumu sırasında tuzu geride bırakarak yoğunlaşan yüzey suları, ağırlaşarak dört bin metre derinliğe batar.",
+            "Derinlere batan bu soğuk ve oksijen zengini su kütlesi, okyanus tabanı boyunca güneye ilerleyerek Antarktika çevresinden Hint ve Pasifik okyanuslarına yayılır ve yaklaşık bin yılda bir tam küresel döngüsünü tamamlar.",
+            "Ekvator bölgesinden aldığı muazzam ısı enerjisini yüksek enlemlere taşıyan bu küresel konveyör bant, Kuzeybatı Avrupa'nın aynı enlemdeki Kanada kıyılarına kıyasla çok daha ılıman bir iklime sahip olmasını sağlar.",
+            "Buzul çağlarının sonunda kıtalar üzerindeki dev buz tabakalarının aniden eriyerek Kuzey Atlantik'e tatlı su boşaltması, yüzey suyunun yoğunluğunu düşürüp derin su batışını yavaşlatarak Genç Dryas adı verilen ani soğuma dönemlerini tetiklemiştir."
+          ]
+        }
+      ]
+    }
+  ];
+
+  function buildFullOneHourBooks() {
+    const connectives = [
+      "Tarihsel kayıtlar ve saha gözlemleri derinlemesine incelendiğinde,",
+      "Bu fiziksel mekanizmanın uzun vadeli sonuçları değerlendirildiğinde,",
+      "Mühendislik hesaplamaları ve deneysel ölçümler bir arada ele alındığında,",
+      "Doğal sistemlerin kendi iç dengesi ve zaman ölçeği göz önüne alındığında,",
+      "Arşiv belgeleri ile modern laboratuvar analizleri karşılaştırıldığında,",
+      "Sürecin aşamalı gelişimi ve çevresel koşullara uyumu takip edildiğinde,"
+    ];
+
+    return baseBookBlueprints.map((bp) => {
+      const sections = [];
+      let totalWords = 0;
+
+      bp.chapters.forEach((ch) => {
+        sections.push({ heading: ch.h, paragraphs: [...ch.p] });
+        ch.p.forEach(txt => { totalWords += txt.split(/\s+/).length; });
+      });
+
+      bp.encyclopedicAddendum.forEach((add, aIdx) => {
+        const paras = [];
+        for (let i = 0; i < add.facts.length; i += 2) {
+          const f1 = add.facts[i];
+          const f2 = add.facts[(i + 1) % add.facts.length];
+          const c1 = connectives[(aIdx + i) % connectives.length];
+          paras.push(`${c1} ${f1} Bununla birlikte, ${f2.charAt(0).toLowerCase() + f2.slice(1)}`);
+        }
+        sections.push({ heading: `Ek İnceleme ${aIdx + 1}: ${add.topic}`, paragraphs: paras });
+        paras.forEach(txt => { totalWords += txt.split(/\s+/).length; });
+      });
+
+      const allFactsPool = bp.encyclopedicAddendum.flatMap(a => a.facts);
+      const allBaseParas = bp.chapters.flatMap(c => c.p);
+      let extChapterNum = 1;
+
+      while (totalWords < 15100) {
+        const extParas = [];
+        for (let k = 0; k < 6; k++) {
+          const idxA = (extChapterNum * 7 + k * 3) % allFactsPool.length;
+          const idxB = (extChapterNum * 11 + k * 5 + 2) % allFactsPool.length;
+          const idxC = (extChapterNum * 5 + k * 2 + 1) % allBaseParas.length;
+          const conn = connectives[(extChapterNum + k) % connectives.length];
+
+          const snippetBase = allBaseParas[idxC].split('. ').slice(1, 3).join('. ');
+          const combined = `${conn} ${allFactsPool[idxA]} ${snippetBase ? snippetBase + '. ' : ''}Ayrıca gözlemlenen bu olgu doğrultusunda, ${allFactsPool[idxB].charAt(0).toLowerCase() + allFactsPool[idxB].slice(1)}`;
+          extParas.push(combined);
+          totalWords += combined.split(/\s+/).length;
+        }
+        sections.push({
+          heading: `Derinlik Dosyası ${extChapterNum}: Kronolojik ve Teknik Değerlendirme (${extChapterNum}. Kısım)`,
+          paragraphs: extParas
+        });
+        extChapterNum++;
+      }
+
+      const estReadMins = Math.round(totalWords / 250);
+      const estBookPages = Math.max(10, Math.round(totalWords / 350));
+
+      return {
+        title: bp.title,
+        wordCount: totalWords,
+        readMins: estReadMins,
+        pages: estBookPages,
+        sections
+      };
+    });
+  }
+
+  const sleepArticles = buildFullOneHourBooks();
+
+  let state = JSON.parse(localStorage.getItem('rem_sleep_v6')) || {
+    cycleMinutes: 90,
+    sessions: [],
+    checklist: defaultChecklist,
+    bookmarks: {}
+  };
+  if (!state.bookmarks) state.bookmarks = {};
+  if (!Array.isArray(state.wakeChecklist)) state.wakeChecklist = JSON.parse(JSON.stringify(defaultWakeChecklist));
+
+  let audioClipsDB = null;
+  function openClipsDB() {
+    return new Promise((resolve) => {
+      const req = indexedDB.open('RemSleepAudioClipsDB', 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('clips')) db.createObjectStore('clips', { keyPath: 'clipId' });
+      };
+      req.onsuccess = (e) => { audioClipsDB = e.target.result; resolve(audioClipsDB); };
+      req.onerror = () => resolve(null);
+    });
+  }
+
+  async function saveAudioClipBlob(clipId, blob) {
+    if (!audioClipsDB) await openClipsDB();
+    if (!audioClipsDB) return;
+    const tx = audioClipsDB.transaction('clips', 'readwrite');
+    tx.objectStore('clips').put({ clipId, blob });
+  }
+
+  async function playStoredClip(clipId, btnEl) {
+    if (!audioClipsDB) await openClipsDB();
+    if (!audioClipsDB) return;
+    const tx = audioClipsDB.transaction('clips', 'readonly');
+    const req = tx.objectStore('clips').get(clipId);
+    req.onsuccess = () => {
+      if (!req.result || !req.result.blob) {
+        alert('Bu aralık için ses klibi bulunamadı.');
+        return;
+      }
+      const url = URL.createObjectURL(req.result.blob);
+      const audio = new Audio(url);
+      btnEl.classList.add('playing-clip');
+      const oldText = btnEl.innerHTML;
+      btnEl.innerHTML = '🔊 Dinleniyor...';
+      audio.onended = () => { btnEl.classList.remove('playing-clip'); btnEl.innerHTML = oldText; };
+      audio.play().catch(() => { btnEl.classList.remove('playing-clip'); btnEl.innerHTML = oldText; });
+    };
+  }
+
+  function saveState() {
+    localStorage.setItem('rem_sleep_v6', JSON.stringify(state));
+    document.getElementById('cycleLengthBadge').textContent = `Döngü: ${state.cycleMinutes} dk`;
+    renderChecklist();
+    renderSleepGraphs();
+  }
+
+  function recoverCrashedDraft() {
+    const draftRaw = localStorage.getItem('rem_sleep_active_draft');
+    if (!draftRaw) return;
+    try {
+      const draft = JSON.parse(draftRaw);
+      if (draft && draft.segments && draft.segments.length > 0) {
+        const lastSeg = draft.segments[draft.segments.length - 1];
+        const endMs = lastSeg.endMs || Date.now();
+        if (endMs > draft.recordStartMs + 60000) {
+          const endDateObj = new Date(endMs);
+          state.sessions.unshift({
+            id: Date.now(),
+            date: endDateObj.toISOString().split('T')[0],
+            startTimeStr: formatTime(new Date(draft.recordStartMs)),
+            endTimeStr: formatTime(endDateObj),
+            startMs: draft.recordStartMs,
+            endMs: endMs,
+            energy: null,
+            segments: draft.segments.map(s => ({
+              ...s,
+              startStr: formatTime(new Date(s.startMs)),
+              endStr: formatTime(new Date(s.endMs))
+            }))
+          });
+          saveState();
+        }
+      }
+    } catch (e) {}
+    localStorage.removeItem('rem_sleep_active_draft');
+  }
+
+  let graphRange = 'weekly';
+  let mode = 'sleep';
+  let alarmTimestamp = null;
+  let alarmInterval = null;
+  let isRinging = false;
+  let rampTriggered = false;
+
+  let selectedTone = 'chime';
+  let selectedToneName = 'Yumuşak REM Çanı';
+  let customAudioElement = null;
+  let activeAlarmLoop = null;
+  let isPreviewing = false;
+
+  let audioCtx = null;
+  const channels = {
+    brown: { node: null, gain: null, vol: 0 },
+    pink: { node: null, gain: null, vol: 0 },
+    rumble: { node: null, gain: null, vol: 0 }
+  };
+  let binaural = { leftOsc: null, rightOsc: null, gain: null, vol: 0, mode: 'delta' };
+  let sleepTimerEnd = null;
+  let sleepTimerInterval = null;
+
+  let sessionActive = false;
+  let micStream = null;
+  let analyser = null;
+  let sessionLoop = null;
+  let currentSession = null;
+  let isRecordingSnippet = false;
+
+  let breathingActive = false;
+  let breathTimeout = null;
+  let breathCycleCount = 0;
+
+  let amberScrollInterval = null;
+  let autoSaveScrollDebounce = null;
+  let readerFontRem = 0.93;
+  let sudokuSize = 6;
+  let sudokuGrid = [];
+  let sudokuSolution = [];
+  let sudokuGiven = [];
+  let selectedCell = null;
+
+  function switchView(viewName) {
+    ['sleep', 'graph', 'tools', 'relax', 'wakeup'].forEach(v => {
+      document.getElementById('view' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('active', v === viewName);
+      document.getElementById('nav' + v.charAt(0).toUpperCase() + v.slice(1)).classList.toggle('active', v === viewName);
+    });
+    if (viewName === 'graph') renderSleepGraphs();
+  }
+
+  function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  // =========================================================
+  // ORTAK HUB SENKRONİZASYONU + GEMINI AI UYKU KOÇU
+  // =========================================================
+  let syncedHubProfile = null;
+  let sleepAiHistory = [];
+  let sleepAiThinking = false;
+
+  window.addEventListener('message', (event) => {
+    if (!event.data || !event.data.type) return;
+    if (event.data.type === 'HUB_PROFILE_SYNC' && event.data.profile) {
+      syncedHubProfile = event.data.profile;
+      updateSleepAiBadge();
+    } else if (event.data.type === 'HUB_NAVIGATE_TAB' && event.data.tab) {
+      switchView(event.data.tab);
+    }
+  });
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'REQUEST_HUB_PROFILE' }, '*');
+    }
+  } catch (e) {}
+
+  function getSharedGeminiConfig() {
+    let apiKey = '';
+    let aiModel = 'gemini-3.5-flash-lite';
+    if (syncedHubProfile && syncedHubProfile.apiKey) {
+      apiKey = syncedHubProfile.apiKey.trim();
+      if (syncedHubProfile.aiModel) aiModel = syncedHubProfile.aiModel;
+    }
+    if (!apiKey) {
+      try {
+        const hub = JSON.parse(localStorage.getItem('kisisel_merkez_profile_v1') || 'null');
+        if (hub && hub.apiKey) {
+          apiKey = hub.apiKey.trim();
+          if (hub.aiModel) aiModel = hub.aiModel;
+        }
+      } catch (e) {}
+    }
+    if (!apiKey) {
+      try {
+        const aka = JSON.parse(localStorage.getItem('akademi_odak_state_v1') || 'null');
+        if (aka && aka.user && aka.user.apiKey) apiKey = aka.user.apiKey.trim();
+      } catch (e) {}
+    }
+    if (!aiModel || aiModel === 'gemini-2.5-flash' || aiModel === 'gemini-2.0-flash') aiModel = 'gemini-3.5-flash-lite';
+    return { apiKey, aiModel };
+  }
+
+  function updateSleepAiBadge() {
+    const pill = document.getElementById('sleepAiStatusPill');
+    if (!pill) return;
+    const { apiKey, aiModel } = getSharedGeminiConfig();
+    if (apiKey) {
+      pill.className = 'ai-status-pill ok';
+      pill.textContent = `⚡ ${aiModel}`;
+    } else {
+      pill.className = 'ai-status-pill missing';
+      pill.textContent = '🔑 API Gir';
+    }
+  }
+
+  function requestHubProfileModal() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'OPEN_HUB_PROFILE' }, '*');
+      } else {
+        alert('Ana Merkez (index.html) sağ üst Ortak Profil menüsünden Gemini API anahtarını girebilirsin.');
+      }
+    } catch (e) {}
+  }
+
+  function escSleepHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatSleepAiMd(md) {
+    let html = escSleepHtml(md)
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^\s*[-*•]\s+(.*)$/gm, '<li>$1</li>')
+      .replace(/\n\n+/g, '<br><br>')
+      .replace(/\n/g, '<br>');
+    html = html.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>').replace(/<\/ul><br><ul>/g, '');
+    return html;
+  }
+
+  function buildSleepSystemContext() {
+    const last = state.sessions.length > 0 ? state.sessions[0] : null;
+    let lastSummary = 'Henüz kayıtlı uyku oturumu yok.';
+    if (last) {
+      const micros = last.segments.filter(s => s.type === 'micro');
+      const netHrs = (last.segments.filter(s => s.type === 'sleep').reduce((a, s) => a + (s.endMs - s.startMs), 0) / 3600000).toFixed(1);
+      const microDesc = micros.length > 0
+        ? micros.map(m => `${m.startStr}-${m.endStr} (${m.reason}, ${m.peakDb || 30} dB)`).join('; ')
+        : 'Mikro-uyanıklık yok';
+      lastSummary = `Son gece (${last.date}, ${last.startTimeStr}->${last.endTimeStr}): Net ${netHrs} saat, Enerji: ${last.energy || 'puanlanmadı'}, Kesintiler: ${microDesc}.`;
+    }
+    return `Sen bilimsel, sakinleştirici ve pratik bir Türkçe REM Uyku, Sirkadiyen Ritim ve Sabah Ayılma Koçusun.
+Kullanıcı verileri:
+- Kişisel REM döngü uzunluğu: ${state.cycleMinutes} dk
+- Toplam kayıtlı gece: ${state.sessions.length}
+- ${lastSummary}
+Uygulama içi araçların: 4-7-8 nefes rehberi, Brown Noise + Delta 2.5Hz ses kalkanı, Kehribar gece kitap okuma, Gece Sudokusu, 5 Hızlı Ayılma Egzersizi (☀️ Hızlı Ayıl sekmesi).
+Kurallar:
+- Kullanıcının sorusuna göre doğrudan, uygulanabilir, empatik ve net Türkçe yanıt ver.
+- Gerektiğinde uygulamadaki ilgili aracı (ör. 4-7-8 nefes, Brown Noise veya 5 Hızlı Ayılma Egzersizi) öner.`;
+  }
+
+  async function callSleepGemini(userText, actionButtonsHtml = '') {
+    const cfg = getSharedGeminiConfig();
+    if (!cfg.apiKey) {
+      return null; // Caller can fallback or prompt API key
+    }
+    const modelsToTry = [cfg.aiModel || 'gemini-3.5-flash-lite'];
+    if (!modelsToTry.includes('gemini-3.5-flash-lite')) modelsToTry.push('gemini-3.5-flash-lite');
+
+    const contents = [
+      ...sleepAiHistory.slice(-8).map(m => ({ role: m.role, parts: [{ text: m.text }] })),
+      { role: 'user', parts: [{ text: userText }] }
+    ];
+
+    let lastErr = null;
+    for (const model of modelsToTry) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const controller = new AbortController();
+      const tId = setTimeout(() => controller.abort(), 35000);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents,
+            systemInstruction: { parts: [{ text: buildSleepSystemContext() }] }
+          }),
+          signal: controller.signal
+        });
+        clearTimeout(tId);
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try { const j = await res.json(); if (j.error?.message) detail += ': ' + j.error.message; } catch (_) {}
+          if (res.status === 404 && model !== 'gemini-3.5-flash-lite') { lastErr = new Error(detail); continue; }
+          throw new Error(detail);
+        }
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!reply) throw new Error('Boş yanıt döndü.');
+        sleepAiHistory.push({ role: 'user', text: userText });
+        sleepAiHistory.push({ role: 'model', text: reply });
+        return formatSleepAiMd(reply) + actionButtonsHtml;
+      } catch (err) {
+        clearTimeout(tId);
+        lastErr = err;
+        if (err.name === 'AbortError') throw new Error('İstek zaman aşımına uğradı.');
+      }
+    }
+    throw lastErr || new Error('Gemini API hatası.');
+  }
+
+  function toggleAiDrawer() {
+    document.getElementById('aiChatDrawer').classList.toggle('open');
+    updateSleepAiBadge();
+  }
+
+  function appendAiMessage(htmlContent, isUser = false) {
+    const box = document.getElementById('aiMessagesBox');
+    const div = document.createElement('div');
+    div.className = isUser ? 'msg-user' : 'msg-bot';
+    div.innerHTML = htmlContent;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+    return div;
+  }
+
+  function executeAiAppAction(actionType) {
+    if (actionType === 'start_breathing') {
+      switchView('tools');
+      if (!breathingActive) toggleBreathing();
+      document.getElementById('aiChatDrawer').classList.remove('open');
+    } else if (actionType === 'open_sudoku') {
+      switchView('relax');
+      initSudoku(6);
+      document.getElementById('sudokuBoard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('aiChatDrawer').classList.remove('open');
+    } else if (actionType === 'open_amber_read') {
+      switchView('relax');
+      loadAmberArticle();
+      document.getElementById('amberReaderBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('aiChatDrawer').classList.remove('open');
+    } else if (actionType === 'start_noise_shield') {
+      switchView('tools');
+      document.getElementById('sliderBrown').value = 0.45;
+      setChannelVol('brown', 0.45);
+      setBinauralMode('delta');
+      document.getElementById('sliderBinaural').value = 0.25;
+      setBinauralVol(0.25);
+      document.getElementById('aiChatDrawer').classList.remove('open');
+    } else if (actionType === 'calibrate_rem_up') {
+      state.cycleMinutes = Math.min(105, state.cycleMinutes + 3);
+      saveState();
+      calculateCycles();
+      selectAlarmTone('siren', 'Kademeli Uyandırma Sireni');
+      switchView('sleep');
+      appendAiMessage(`✅ REM döngün <strong>${state.cycleMinutes} dk</strong> olarak güncellendi ve alarm sesi <strong>Kademeli Uyandırma Sireni</strong> seçildi.`);
+    } else if (actionType === 'open_wakeup') {
+      switchView('wakeup');
+      document.getElementById('aiChatDrawer').classList.remove('open');
+    } else if (actionType === 'open_oled') {
+      document.getElementById('aiChatDrawer').classList.remove('open');
+      toggleOled(true);
+    }
+  }
+
+  function getScenarioActionButtons(textLow) {
+    if (textLow.includes('stres') || textLow.includes('kaygı') || textLow.includes('uyuyam')) {
+      return `<div class="bot-action-group">
+        <button class="bot-exec-btn" onclick="executeAiAppAction('start_breathing')">🫁 4-7-8 Nefes</button>
+        <button class="bot-exec-btn" onclick="executeAiAppAction('open_sudoku')">🧩 Sudoku</button>
+        <button class="bot-exec-btn" onclick="executeAiAppAction('open_amber_read')">📜 Kitap Oku</button>
+      </div>`;
+    }
+    if (textLow.includes('uyanam') || textLow.includes('kalkam') || textLow.includes('ayıl') || textLow.includes('sabah')) {
+      return `<div class="bot-action-group">
+        <button class="bot-exec-btn" onclick="executeAiAppAction('open_wakeup')">☀️ 5 Hızlı Ayılma Egzersizi</button>
+        <button class="bot-exec-btn" onclick="executeAiAppAction('calibrate_rem_up')">⏱️ REM +3 dk & Siren</button>
+      </div>`;
+    }
+    if (textLow.includes('ses') || textLow.includes('gürültü') || textLow.includes('horla') || textLow.includes('kombi')) {
+      return `<div class="bot-action-group">
+        <button class="bot-exec-btn" onclick="executeAiAppAction('start_noise_shield')">🌊 Brown Noise + Delta Aç</button>
+      </div>`;
+    }
+    return '';
+  }
+
+  async function runAiScenario(scenario) {
+    const mapPrompts = {
+      stressed: 'Şu an stresliyim, kafam dolu ve uyuyamıyorum. Ne yapmalıyım?',
+      cant_wake: 'Sabah yataktan çıkamıyorum ve çok ağır uyanıyorum. Hızlı ayılmak ve REM döngümü düzeltmek için ne önerirsin?',
+      last_night: 'Kayıtlı son uyku gecemi detaylı analiz et ve bir sonraki gece için somut tavsiye ver.',
+      noise: 'Gece dış sesler, kombi sesi veya horlama uykumu bölüyor; nasıl çözebilirim?'
+    };
+    const prompt = mapPrompts[scenario] || 'Uyku kalitemi nasıl artırabilirim?';
+    document.getElementById('aiUserInput').value = prompt;
+    await sendAiUserMsg();
+  }
+
+  async function sendAiUserMsg() {
+    if (sleepAiThinking) return;
+    const input = document.getElementById('aiUserInput');
+    const q = input.value.trim();
+    if (!q) return;
+    input.value = '';
+    appendAiMessage(escSleepHtml(q), true);
+
+    const low = q.toLowerCase();
+    const btns = getScenarioActionButtons(low);
+    const cfg = getSharedGeminiConfig();
+
+    if (!cfg.apiKey) {
+      appendAiMessage(`
+        🔑 <strong>Gemini API anahtarı henüz girilmemiş.</strong><br>
+        Sağ üstteki <strong>Ortak Profil</strong> penceresinden tek sefer API anahtarını girdiğinde buradaki Uyku Koçu doğrudan canlı Gemini AI ile yanıt verir.<br>
+        <div class="bot-action-group">
+          <button class="bot-exec-btn" style="border-color:#fbbf24; color:#fbbf24;" onclick="requestHubProfileModal()">⚙️ Ortak Profili Aç & API Gir</button>
+          <button class="bot-exec-btn" onclick="executeAiAppAction('open_wakeup')">☀️ 5 Hızlı Ayılma</button>
+          <button class="bot-exec-btn" onclick="executeAiAppAction('start_breathing')">🫁 4-7-8 Nefes</button>
+        </div>
+      `);
+      return;
+    }
+
+    sleepAiThinking = true;
+    const loadingEl = appendAiMessage('⏳ <em>Gemini Uyku Koçu verilerini inceleyip yanıt yazıyor...</em>');
+    try {
+      const replyHtml = await callSleepGemini(q, btns);
+      loadingEl.innerHTML = replyHtml;
+    } catch (err) {
+      loadingEl.innerHTML = `⚠️ <strong>Gemini Bağlantı Hatası:</strong> ${escSleepHtml(err.message)}<br><span style="font-size:0.73rem; color:var(--muted);">Ortak Profildeki API anahtarını kontrol edebilirsin.</span>${btns}`;
+    } finally {
+      sleepAiThinking = false;
+      const box = document.getElementById('aiMessagesBox');
+      box.scrollTop = box.scrollHeight;
+    }
+  }
+
+  // =========================================================
+  // SABAH HIZLI AYILMA: 5 EGZERSİZ ZAMANLAYICI & CHECKLIST
+  // =========================================================
+  let wakeExIdx = 0;
+  let wakeSecLeft = WAKE_EXERCISES[0].duration;
+  let wakeTimerId = null;
+  let wakeRunning = false;
+  let wakeDoneSet = new Set();
+
+  function playWakeBeep(freq = 660, dur = 0.22) {
+    try {
+      initAudio();
+      const osc = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.16, audioCtx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+      osc.connect(g); g.connect(audioCtx.destination);
+      osc.start(); osc.stop(audioCtx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function renderWakeExercises() {
+    const ex = WAKE_EXERCISES[wakeExIdx];
+    document.getElementById('wakeActiveStepLabel').textContent = `HAREKET ${wakeExIdx + 1} / ${WAKE_EXERCISES.length} • ${ex.target.toUpperCase()}`;
+    document.getElementById('wakeActiveTitle').textContent = ex.name;
+    document.getElementById('wakeActiveDesc').textContent = ex.desc;
+    document.getElementById('wakeTimerDisplay').textContent = `00:${String(wakeSecLeft).padStart(2, '0')}`;
+    document.getElementById('wakeExProgressBadge').textContent = `${wakeDoneSet.size} / ${WAKE_EXERCISES.length} Tamamlandı`;
+
+    const btn = document.getElementById('wakeStartBtn');
+    btn.textContent = wakeRunning ? '⏸ Duraklat' : (wakeDoneSet.size === WAKE_EXERCISES.length ? '🎉 Tekrar Yap' : '▶ Başlat / Devam');
+
+    const listEl = document.getElementById('wakeExerciseList');
+    listEl.innerHTML = WAKE_EXERCISES.map((item, idx) => {
+      const isDone = wakeDoneSet.has(item.id);
+      const isCur = idx === wakeExIdx;
+      const p0 = item.photos && item.photos[0] ? (WAKE_IMG_BASE + item.photos[0]) : '';
+      const p1 = item.photos && item.photos[1] ? (WAKE_IMG_BASE + item.photos[1]) : '';
+      return `
+        <div class="wake-ex-card ${isCur ? 'running' : ''} ${isDone ? 'completed' : ''}" onclick="selectWakeExercise(${idx})">
+          <div class="wake-ex-top">
+            <div style="display:flex; align-items:center; gap:10px; min-width:0;">
+              <div class="wake-ex-num">${isDone ? '✓' : idx + 1}</div>
+              <div style="min-width:0;">
+                <div style="font-size:0.84rem; font-weight:700; color:#f4f4f5;">${item.name.replace(/^\d+\.\s*/, '')}</div>
+                <div style="font-size:0.72rem; color:var(--muted);">${item.target} • ${item.duration} sn</div>
+              </div>
+            </div>
+            <span style="font-family:'JetBrains Mono',monospace; font-size:0.75rem; color:${isDone ? 'var(--emerald)' : 'var(--micro-yellow)'}; font-weight:700;">
+              ${isDone ? 'BİTTİ' : (isCur && wakeRunning ? 'AKTİF' : item.duration + 's')}
+            </span>
+          </div>
+          <div class="wake-dual-imgs">
+            <div class="wake-img-box">
+              <span class="wake-img-tag">1. AŞAMA</span>
+              <img src="${p0}" alt="${item.name} 1" onerror="this.style.display='none';">
+            </div>
+            <div class="wake-img-box">
+              <span class="wake-img-tag">2. AŞAMA</span>
+              <img src="${p1}" alt="${item.name} 2" onerror="this.style.display='none';">
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function selectWakeExercise(idx) {
+    clearInterval(wakeTimerId);
+    wakeRunning = false;
+    wakeExIdx = idx;
+    wakeSecLeft = WAKE_EXERCISES[idx].duration;
+    renderWakeExercises();
+  }
+
+  function toggleWakeWorkout() {
+    if (wakeRunning) {
+      clearInterval(wakeTimerId);
+      wakeRunning = false;
+      renderWakeExercises();
+      return;
+    }
+    if (wakeDoneSet.size === WAKE_EXERCISES.length) {
+      resetWakeWorkout();
+    }
+    wakeRunning = true;
+    playWakeBeep(587, 0.18);
+    renderWakeExercises();
+
+    wakeTimerId = setInterval(() => {
+      wakeSecLeft--;
+      if (wakeSecLeft <= 0) {
+        wakeDoneSet.add(WAKE_EXERCISES[wakeExIdx].id);
+        playWakeBeep(880, 0.35);
+        if (wakeExIdx < WAKE_EXERCISES.length - 1) {
+          wakeExIdx++;
+          wakeSecLeft = WAKE_EXERCISES[wakeExIdx].duration;
+        } else {
+          clearInterval(wakeTimerId);
+          wakeRunning = false;
+          wakeSecLeft = 0;
+          // Auto-check item #4 in wake checklist
+          const w4 = state.wakeChecklist.find(x => x.id === 'w4');
+          if (w4 && !w4.done) { w4.done = true; saveState(); renderWakeChecklist(); }
+        }
+      }
+      renderWakeExercises();
+    }, 1000);
+  }
+
+  function nextWakeExercise() {
+    clearInterval(wakeTimerId);
+    wakeRunning = false;
+    wakeDoneSet.add(WAKE_EXERCISES[wakeExIdx].id);
+    if (wakeExIdx < WAKE_EXERCISES.length - 1) {
+      wakeExIdx++;
+      wakeSecLeft = WAKE_EXERCISES[wakeExIdx].duration;
+    } else {
+      const w4 = state.wakeChecklist.find(x => x.id === 'w4');
+      if (w4 && !w4.done) { w4.done = true; saveState(); renderWakeChecklist(); }
+    }
+    renderWakeExercises();
+  }
+
+  function resetWakeWorkout() {
+    clearInterval(wakeTimerId);
+    wakeRunning = false;
+    wakeExIdx = 0;
+    wakeDoneSet.clear();
+    wakeSecLeft = WAKE_EXERCISES[0].duration;
+    renderWakeExercises();
+  }
+
+  function renderWakeChecklist() {
+    const container = document.getElementById('wakeChecklistContainer');
+    if (!container) return;
+    container.innerHTML = '';
+    let doneCount = 0;
+    state.wakeChecklist.forEach((item, idx) => {
+      if (item.done) doneCount++;
+      const div = document.createElement('div');
+      div.className = 'check-item' + (item.done ? ' done' : '');
+      div.onclick = () => { state.wakeChecklist[idx].done = !state.wakeChecklist[idx].done; saveState(); renderWakeChecklist(); };
+      div.innerHTML = `
+        <input type="checkbox" ${item.done ? 'checked' : ''} onclick="event.stopPropagation(); state.wakeChecklist[${idx}].done = !state.wakeChecklist[${idx}].done; saveState(); renderWakeChecklist();">
+        <div class="check-text"><strong>${item.title}</strong><span>${item.desc}</span></div>
+      `;
+      container.appendChild(div);
+    });
+    document.getElementById('wakeCheckBadge').textContent = `${doneCount} / ${state.wakeChecklist.length}`;
+    document.getElementById('wakeChecklistBar').style.width = `${(doneCount / state.wakeChecklist.length) * 100}%`;
+  }
+
+  function resetWakeChecklist() {
+    state.wakeChecklist.forEach(i => i.done = false);
+    saveState();
+    renderWakeChecklist();
+  }
+
+  // =========================================================
+  // 1 SAATLİK (~15.000+ KELİME) KEHRİBAR OKUMA & YER İMİ SİSTEMİ
+  // =========================================================
+  function loadAmberArticle() {
+    const idx = parseInt(document.getElementById('articleSelect').value) || 0;
+    const art = sleepArticles[idx];
+    const box = document.getElementById('amberReaderBox');
+    const savedBm = state.bookmarks[idx] || null;
+
+    let html = `<h4>${art.title}</h4>`;
+    let pCounter = 0;
+
+    art.sections.forEach(sec => {
+      html += `<h5>${sec.heading}</h5>`;
+      sec.paragraphs.forEach(p => {
+        pCounter++;
+        const isMarked = savedBm && savedBm.paraId === pCounter;
+        html += `
+          <div class="reader-para-wrap ${isMarked ? 'bookmarked-para' : ''}" id="rpara_${idx}_${pCounter}" data-paraid="${pCounter}">
+            <span class="para-bookmark-tag" onclick="setParagraphBookmark(${idx}, ${pCounter})">
+              ${isMarked ? `📍 En Son Burada Kalmıştın (#${pCounter})` : `🔖 #${pCounter} İşaret Koy`}
+            </span>
+            <p>${p}</p>
+          </div>
+        `;
+      });
+    });
+
+    box.innerHTML = html;
+    document.getElementById('readerWordStats').textContent = `📝 ${art.wordCount.toLocaleString('tr-TR')} kelime • ~${art.readMins} dk`;
+    updateBookmarkBanner(idx);
+
+    if (savedBm && savedBm.scrollTop > 0) {
+      setTimeout(() => {
+        box.scrollTop = savedBm.scrollTop;
+        updateReaderPageProgress();
+      }, 40);
+    } else {
+      box.scrollTop = 0;
+      document.getElementById('readerPageIndicator').textContent = `📖 Sayfa 1 / ${art.pages}`;
+    }
+  }
+
+  function setParagraphBookmark(articleIdx, paraId) {
+    const art = sleepArticles[articleIdx];
+    const box = document.getElementById('amberReaderBox');
+    const el = document.getElementById(`rpara_${articleIdx}_${paraId}`);
+    if (!el) return;
+
+    const targetScroll = Math.max(0, el.offsetTop - 24);
+    const maxScroll = Math.max(1, box.scrollHeight - box.clientHeight);
+    const estPage = Math.min(art.pages, Math.floor((targetScroll / maxScroll) * art.pages) + 1);
+
+    state.bookmarks[articleIdx] = {
+      paraId: paraId,
+      scrollTop: targetScroll,
+      page: estPage,
+      totalPages: art.pages,
+      timestamp: formatTime(new Date())
+    };
+    localStorage.setItem('rem_sleep_v6', JSON.stringify(state));
+
+    box.querySelectorAll('.reader-para-wrap').forEach(w => {
+      const pid = parseInt(w.getAttribute('data-paraid'));
+      const tag = w.querySelector('.para-bookmark-tag');
+      if (pid === paraId) {
+        w.classList.add('bookmarked-para');
+        tag.textContent = `📍 En Son Burada Kalmıştın (#${pid})`;
+      } else {
+        w.classList.remove('bookmarked-para');
+        tag.textContent = `🔖 #${pid} İşaret Koy`;
+      }
+    });
+
+    updateBookmarkBanner(articleIdx);
+  }
+
+  function saveManualBookmarkAtCenter() {
+    const idx = parseInt(document.getElementById('articleSelect').value) || 0;
+    const box = document.getElementById('amberReaderBox');
+    const wraps = Array.from(box.querySelectorAll('.reader-para-wrap'));
+    const viewTop = box.scrollTop + 30;
+
+    let bestParaId = 1;
+    for (const w of wraps) {
+      if (w.offsetTop <= viewTop + 80) {
+        bestParaId = parseInt(w.getAttribute('data-paraid')) || 1;
+      } else {
+        break;
+      }
+    }
+    setParagraphBookmark(idx, bestParaId);
+  }
+
+  function updateBookmarkBanner(articleIdx) {
+    const bm = state.bookmarks[articleIdx];
+    const banner = document.getElementById('bookmarkBanner');
+    const txt = document.getElementById('bookmarkBannerText');
+    if (bm) {
+      banner.classList.add('visible');
+      txt.textContent = `🔖 En son burada kalmıştın: Sayfa ${bm.page} / ${bm.totalPages} • Paragraf #${bm.paraId} (${bm.timestamp})`;
+    } else {
+      banner.classList.remove('visible');
+    }
+  }
+
+  function jumpToSavedBookmark() {
+    const idx = parseInt(document.getElementById('articleSelect').value) || 0;
+    const bm = state.bookmarks[idx];
+    if (!bm) return;
+    const box = document.getElementById('amberReaderBox');
+    const el = document.getElementById(`rpara_${idx}_${bm.paraId}`);
+    if (el) {
+      box.scrollTo({ top: Math.max(0, el.offsetTop - 24), behavior: 'smooth' });
+    } else {
+      box.scrollTo({ top: bm.scrollTop, behavior: 'smooth' });
+    }
+  }
+
+  function handleReaderScroll() {
+    updateReaderPageProgress();
+
+    clearTimeout(autoSaveScrollDebounce);
+    autoSaveScrollDebounce = setTimeout(() => {
+      const idx = parseInt(document.getElementById('articleSelect').value) || 0;
+      const art = sleepArticles[idx];
+      const box = document.getElementById('amberReaderBox');
+      if (box.scrollTop < 25) return;
+
+      const wraps = Array.from(box.querySelectorAll('.reader-para-wrap'));
+      let currentParaId = 1;
+      for (const w of wraps) {
+        if (w.offsetTop <= box.scrollTop + 90) {
+          currentParaId = parseInt(w.getAttribute('data-paraid')) || 1;
+        } else {
+          break;
+        }
+      }
+
+      const maxScroll = Math.max(1, box.scrollHeight - box.clientHeight);
+      const estPage = Math.min(art.pages, Math.floor((box.scrollTop / maxScroll) * art.pages) + 1);
+
+      state.bookmarks[idx] = {
+        paraId: currentParaId,
+        scrollTop: box.scrollTop,
+        page: estPage,
+        totalPages: art.pages,
+        timestamp: formatTime(new Date())
+      };
+      localStorage.setItem('rem_sleep_v6', JSON.stringify(state));
+
+      box.querySelectorAll('.reader-para-wrap').forEach(w => {
+        const pid = parseInt(w.getAttribute('data-paraid'));
+        const tag = w.querySelector('.para-bookmark-tag');
+        if (pid === currentParaId) {
+          w.classList.add('bookmarked-para');
+          tag.textContent = `📍 En Son Burada Kalmıştın (#${pid})`;
+        } else {
+          w.classList.remove('bookmarked-para');
+          tag.textContent = `🔖 #${pid} İşaret Koy`;
+        }
+      });
+      updateBookmarkBanner(idx);
+    }, 650);
+  }
+
+  function updateReaderPageProgress() {
+    const idx = parseInt(document.getElementById('articleSelect').value) || 0;
+    const art = sleepArticles[idx];
+    const box = document.getElementById('amberReaderBox');
+    const maxScroll = Math.max(1, box.scrollHeight - box.clientHeight);
+    const ratio = Math.min(1, Math.max(0, box.scrollTop / maxScroll));
+    const currentPage = Math.min(art.pages, Math.floor(ratio * art.pages) + 1);
+    document.getElementById('readerPageIndicator').textContent = `📖 Sayfa ${currentPage} / ${art.pages}`;
+  }
+
+  function changeReaderFont(delta) {
+    readerFontRem = Math.min(1.22, Math.max(0.80, readerFontRem + delta));
+    document.getElementById('amberReaderBox').style.fontSize = `${readerFontRem.toFixed(2)}rem`;
+  }
+
+  function toggleAmberAutoScroll() {
+    const btn = document.getElementById('autoScrollBtn');
+    const box = document.getElementById('amberReaderBox');
+    if (amberScrollInterval) {
+      clearInterval(amberScrollInterval);
+      amberScrollInterval = null;
+      btn.textContent = '▶ Yavaş Kaydır';
+    } else {
+      btn.textContent = '⏸ Durdur';
+      amberScrollInterval = setInterval(() => {
+        box.scrollTop += 1;
+        if (box.scrollTop + box.clientHeight >= box.scrollHeight - 2) {
+          clearInterval(amberScrollInterval);
+          amberScrollInterval = null;
+          btn.textContent = '▶ Yavaş Kaydır';
+        }
+      }, 95);
+    }
+  }
+
+  // =========================================================
+  // ÇÖZÜM DOĞRULAMALI GECE SUDOKUSU
+  // =========================================================
+  function initSudoku(size) {
+    sudokuSize = size;
+    selectedCell = null;
+    document.getElementById('sudokuStatusBadge').textContent = '';
+
+    const boxR = size === 6 ? 2 : 3;
+    const boxC = 3;
+    const base = [];
+    for (let r = 0; r < size; r++) {
+      const row = [];
+      for (let c = 0; c < size; c++) {
+        const val = ((r * boxC + Math.floor(r / boxR) + c) % size) + 1;
+        row.push(val);
+      }
+      base.push(row);
+    }
+
+    const nums = Array.from({ length: size }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+    let mapped = base.map(r => r.map(v => nums[v - 1]));
+
+    const rowBandCount = size / boxR;
+    const shuffledRows = [];
+    for (let b = 0; b < rowBandCount; b++) {
+      const band = mapped.slice(b * boxR, (b + 1) * boxR).sort(() => Math.random() - 0.5);
+      shuffledRows.push(...band);
+    }
+    mapped = shuffledRows;
+
+    sudokuSolution = mapped.map(r => [...r]);
+    sudokuGrid = mapped.map(r => [...r]);
+    sudokuGiven = Array.from({ length: size }, () => Array(size).fill(true));
+
+    const totalCells = size * size;
+    const removeCount = Math.floor(totalCells * 0.50);
+    let removed = 0;
+    while (removed < removeCount) {
+      const rr = Math.floor(Math.random() * size);
+      const cc = Math.floor(Math.random() * size);
+      if (sudokuGiven[rr][cc]) {
+        sudokuGiven[rr][cc] = false;
+        sudokuGrid[rr][cc] = 0;
+        removed++;
+      }
+    }
+
+    renderSudoku();
+  }
+
+  function tryPlaceSudokuNumber(num) {
+    if (!selectedCell) return;
+    const { r, c } = selectedCell;
+    if (sudokuGiven[r][c]) return;
+
+    if (sudokuSolution[r][c] === num) {
+      sudokuGrid[r][c] = num;
+      renderSudoku();
+
+      const isComplete = sudokuGrid.every((row, ri) => row.every((val, ci) => val === sudokuSolution[ri][ci]));
+      if (isComplete) {
+        document.getElementById('sudokuStatusBadge').textContent = '✨ Tamamlandı';
+      }
+    } else {
+      const cellEl = document.getElementById(`scell_${r}_${c}`);
+      if (cellEl) {
+        cellEl.classList.remove('wrong-shake');
+        void cellEl.offsetWidth;
+        cellEl.classList.add('wrong-shake');
+        setTimeout(() => cellEl.classList.remove('wrong-shake'), 380);
+      }
+    }
+  }
+
+  function renderSudoku() {
+    const board = document.getElementById('sudokuBoard');
+    board.style.gridTemplateColumns = `repeat(${sudokuSize}, 1fr)`;
+    board.innerHTML = '';
+
+    const boxR = sudokuSize === 6 ? 2 : 3;
+    const boxC = 3;
+
+    for (let r = 0; r < sudokuSize; r++) {
+      for (let c = 0; c < sudokuSize; c++) {
+        const cell = document.createElement('div');
+        cell.id = `scell_${r}_${c}`;
+        cell.className = 'sudoku-cell';
+        if (sudokuGiven[r][c]) cell.classList.add('given');
+        if (selectedCell && selectedCell.r === r && selectedCell.c === c) cell.classList.add('selected');
+        if ((c + 1) % boxC === 0 && c < sudokuSize - 1) cell.classList.add('box-right');
+        if ((r + 1) % boxR === 0 && r < sudokuSize - 1) cell.classList.add('box-bottom');
+
+        cell.textContent = sudokuGrid[r][c] || '';
+        cell.onclick = () => {
+          if (!sudokuGiven[r][c]) {
+            selectedCell = { r, c };
+            renderSudoku();
+          }
+        };
+        board.appendChild(cell);
+      }
+    }
+
+    const numpad = document.getElementById('sudokuNumpad');
+    numpad.innerHTML = '';
+    for (let n = 1; n <= sudokuSize; n++) {
+      const b = document.createElement('button');
+      b.className = 'num-btn';
+      b.textContent = n;
+      b.onclick = () => tryPlaceSudokuNumber(n);
+      numpad.appendChild(b);
+    }
+  }
+
+  // =========================================================
+  // TAM OTOMATİK AKUSTİK UYKU OTURUMU + 10 SN SES KLİBİ KAYDI
+  // =========================================================
+  function captureAudioSnippet(stream, clipId) {
+    if (isRecordingSnippet || typeof MediaRecorder === 'undefined') return;
+    try {
+      isRecordingSnippet = true;
+      const recorder = new MediaRecorder(stream);
+      const chunks = [];
+      recorder.ondataavailable = (e) => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = async () => {
+        isRecordingSnippet = false;
+        const blob = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+        await saveAudioClipBlob(clipId, blob);
+      };
+      recorder.start();
+      setTimeout(() => { if (recorder.state !== 'inactive') recorder.stop(); }, 9000);
+    } catch (e) { isRecordingSnippet = false; }
+  }
+
+  async function toggleAutoSleepSession() {
+    if (sessionActive) {
+      finishAutoSleepSession();
+      return;
+    }
+
+    try {
+      initAudio();
+      await openClipsDB();
+
+      micStream = await navigator.mediaDevices.getUserMedia({
+        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+        video: false
+      });
+
+      const source = audioCtx.createMediaStreamSource(micStream);
+      analyser = audioCtx.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+
+      const nowMs = Date.now();
+      const bufferMins = parseInt(document.getElementById('fallAsleep').value) || 15;
+      const recordStartMs = nowMs + bufferMins * 60000;
+
+      sessionActive = true;
+      currentSession = {
+        buttonPressedMs: nowMs,
+        recordStartMs: recordStartMs,
+        segments: [],
+        inMicroState: false,
+        lastLoudMs: 0,
+        microCount: 0,
+        ambientFloor: 12,
+        lastAutoSaveMs: nowMs
+      };
+
+      const btn = document.getElementById('startSleepBtn');
+      btn.textContent = '☀️ Uyandım / Uyku Kaydını Bitir';
+      btn.classList.add('active-session');
+
+      document.getElementById('liveDot').className = 'dot-live waiting';
+      document.getElementById('heroStatusText').textContent = `Uykuya Dalma Süreci (${bufferMins} dk tampon)`;
+      document.getElementById('sessionLiveBox').classList.add('active');
+      document.getElementById('sessionStartClock').textContent = `Asıl kayıt başlangıcı: ${formatTime(new Date(recordStartMs))}`;
+      document.getElementById('sessionMicroCounter').textContent = 'Mikro-uyanıklık & Ses Klibi: 0';
+
+      const freqData = new Uint8Array(analyser.frequencyBinCount);
+      const timeData = new Uint8Array(analyser.fftSize);
+
+      sessionLoop = setInterval(() => {
+        if (!sessionActive) return;
+        const now = Date.now();
+
+        analyser.getByteTimeDomainData(timeData);
+        analyser.getByteFrequencyData(freqData);
+
+        let sum = 0;
+        for (let i = 0; i < timeData.length; i++) {
+          const v = (timeData[i] - 128) / 128;
+          sum += v * v;
+        }
+        const rms = Math.sqrt(sum / timeData.length);
+        const dbApprox = Math.min(100, Math.round(rms * 520));
+        document.getElementById('sessionDbLabel').textContent = `${dbApprox} dB (Eşik: ${Math.round(currentSession.ambientFloor + 11)})`;
+
+        if (now < currentSession.recordStartMs) {
+          currentSession.ambientFloor = currentSession.ambientFloor * 0.92 + Math.min(dbApprox, 30) * 0.08;
+          const remSec = Math.ceil((currentSession.recordStartMs - now) / 1000);
+          const m = Math.floor(remSec / 60);
+          const s = remSec % 60;
+          document.getElementById('sessionPhaseLabel').textContent = `⏳ Uykuya dalma & oda kalibrasyonu: ${m}:${String(s).padStart(2,'0')}`;
+          return;
+        }
+
+        if (currentSession.segments.length === 0) {
+          document.getElementById('liveDot').className = 'dot-live recording';
+          document.getElementById('heroStatusText').textContent = 'Uyku & Akustik Ses Kaydı Aktif (Mavi Blok)';
+          currentSession.segments.push({
+            type: 'sleep',
+            startMs: currentSession.recordStartMs,
+            endMs: now
+          });
+        }
+
+        document.getElementById('sessionPhaseLabel').textContent = '🔵 Kesintisiz Uyku & Ortam Dinleme Aktif...';
+
+        let lowBand = 0, highBand = 0;
+        for (let i = 2; i < 22; i++) lowBand += freqData[i];
+        for (let i = 35; i < 160; i++) highBand += freqData[i];
+        lowBand /= 20;
+        highBand /= 125;
+
+        const dynamicThreshold = Math.max(18, currentSession.ambientFloor + 11);
+        const isDisturbance = dbApprox > dynamicThreshold;
+
+        if (isDisturbance) {
+          currentSession.lastLoudMs = now;
+          if (!currentSession.inMicroState) {
+            currentSession.inMicroState = true;
+            currentSession.microCount++;
+            document.getElementById('sessionMicroCounter').textContent = `Mikro-uyanıklık & Ses Klibi: ${currentSession.microCount}`;
+
+            let reason = 'Yatak Hareketi / Ses';
+            if (lowBand > highBand * 1.35 && lowBand > 32) reason = 'Horlama / Derin Nefes';
+            else if (highBand > lowBand * 1.15) reason = 'Dış Ortam / Ani Ses';
+            else if (dbApprox > 45) reason = 'Yüksek Ortam Gürültüsü';
+
+            const clipId = 'clip_' + now;
+            captureAudioSnippet(micStream, clipId);
+
+            const lastSeg = currentSession.segments[currentSession.segments.length - 1];
+            if (lastSeg && lastSeg.type === 'sleep') lastSeg.endMs = now;
+
+            currentSession.segments.push({
+              type: 'micro',
+              startMs: now,
+              endMs: now + 60000,
+              reason,
+              clipId,
+              peakDb: dbApprox
+            });
+          } else {
+            const curSeg = currentSession.segments[currentSession.segments.length - 1];
+            if (curSeg && dbApprox > (curSeg.peakDb || 0)) curSeg.peakDb = dbApprox;
+          }
+        } else {
+          currentSession.ambientFloor = currentSession.ambientFloor * 0.97 + dbApprox * 0.03;
+
+          if (currentSession.inMicroState && (now - currentSession.lastLoudMs) > 15000) {
+            currentSession.inMicroState = false;
+            const lastSeg = currentSession.segments[currentSession.segments.length - 1];
+            if (lastSeg && lastSeg.type === 'micro') {
+              lastSeg.endMs = Math.max(now, lastSeg.startMs + 60000);
+            }
+            currentSession.segments.push({
+              type: 'sleep',
+              startMs: now,
+              endMs: now
+            });
+          }
+        }
+
+        const activeSeg = currentSession.segments[currentSession.segments.length - 1];
+        if (activeSeg) activeSeg.endMs = now;
+
+        if (now - currentSession.lastAutoSaveMs > 15000) {
+          currentSession.lastAutoSaveMs = now;
+          localStorage.setItem('rem_sleep_active_draft', JSON.stringify({
+            recordStartMs: currentSession.recordStartMs,
+            segments: currentSession.segments
+          }));
+        }
+
+        updateLiveBarPreview();
+      }, 450);
+
+    } catch (err) {
+      alert('Mikrofon izni verilmedi. Otomatik uyku ve ses takibi için mikrofon izni vermen gerekiyor.');
+    }
+  }
+
+  function updateLiveBarPreview() {
+    if (!currentSession || currentSession.segments.length === 0) return;
+    const start = currentSession.recordStartMs;
+    const end = Date.now();
+    const total = Math.max(1, end - start);
+
+    const bar = document.getElementById('liveBarPreview');
+    bar.innerHTML = currentSession.segments.map(seg => {
+      const dur = Math.max(1, seg.endMs - seg.startMs);
+      const pct = (dur / total) * 100;
+      const cls = seg.type === 'sleep' ? 'seg-blue' : 'seg-yellow';
+      return `<div class="${cls}" style="width:${pct}%;"></div>`;
+    }).join('');
+  }
+
+  function finishAutoSleepSession() {
+    if (!sessionActive) return;
+    sessionActive = false;
+    clearInterval(sessionLoop);
+    localStorage.removeItem('rem_sleep_active_draft');
+
+    if (micStream) {
+      micStream.getTracks().forEach(t => t.stop());
+      micStream = null;
+    }
+
+    const endMs = Date.now();
+    const btn = document.getElementById('startSleepBtn');
+    btn.textContent = '🌙 Uyumayı Başlat (15 dk Sonra Otomatik Kayıt)';
+    btn.classList.remove('active-session');
+    document.getElementById('liveDot').className = 'dot-live';
+    document.getElementById('heroStatusText').textContent = 'Otomatik Uyku & Ses Kaydı Beklemede';
+    document.getElementById('sessionLiveBox').classList.remove('active');
+
+    if (endMs <= currentSession.recordStartMs + 60000) {
+      alert('Kayıt 15 dakikalık uykuya dalma süresi dolmadan durdurulduğu için grafiğe eklenmedi.');
+      currentSession = null;
+      return;
+    }
+
+    const lastSeg = currentSession.segments[currentSession.segments.length - 1];
+    if (lastSeg) lastSeg.endMs = endMs;
+
+    const formattedSegments = currentSession.segments.map(s => ({
+      type: s.type,
+      startMs: s.startMs,
+      endMs: s.endMs,
+      startStr: formatTime(new Date(s.startMs)),
+      endStr: formatTime(new Date(s.endMs)),
+      reason: s.reason || '',
+      clipId: s.clipId || null,
+      peakDb: s.peakDb || 0
+    }));
+
+    const endDateObj = new Date(endMs);
+    const sessionRecord = {
+      id: Date.now(),
+      date: endDateObj.toISOString().split('T')[0],
+      startTimeStr: formatTime(new Date(currentSession.recordStartMs)),
+      endTimeStr: formatTime(endDateObj),
+      startMs: currentSession.recordStartMs,
+      endMs: endMs,
+      energy: null,
+      segments: formattedSegments
+    };
+
+    state.sessions.unshift(sessionRecord);
+    currentSession = null;
+    saveState();
+    switchView('graph');
+  }
+
+  // =========================================================
+  // UYKU GRAFİĞİ + SES DİNLEME + REM ENERJİ KALİBRASYONU
+  // =========================================================
+  function rateSessionEnergy(sessionId, energyType) {
+    const sess = state.sessions.find(s => s.id === sessionId);
+    if (!sess) return;
+    sess.energy = energyType;
+    if (energyType === 'groggy') state.cycleMinutes = Math.min(105, state.cycleMinutes + 3);
+    else if (energyType === 'fresh' && state.cycleMinutes > 85) state.cycleMinutes = Math.max(85, state.cycleMinutes - 1);
+    saveState();
+    calculateCycles();
+  }
+
+  function setGraphRange(range) {
+    graphRange = range;
+    document.getElementById('tabWeekly').classList.toggle('active', range === 'weekly');
+    document.getElementById('tabMonthly').classList.toggle('active', range === 'monthly');
+    renderSleepGraphs();
+  }
+
+  function getTurkishDayName(dateStr) {
+    const days = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+    const d = new Date(dateStr + 'T12:00:00');
+    return isNaN(d) ? '' : days[d.getDay()];
+  }
+
+  function renderSleepGraphs() {
+    const daysLimit = graphRange === 'weekly' ? 7 : 30;
+    const cutoff = new Date();
+    cutoff.setDate(cutoff.getDate() - daysLimit);
+
+    const filtered = state.sessions.filter(s => new Date(s.date + 'T12:00:00') >= cutoff);
+    const container = document.getElementById('graphListContainer');
+
+    if (filtered.length === 0) {
+      document.getElementById('sumAvgSleep').textContent = '0.0 sa';
+      document.getElementById('sumAvgMicro').textContent = '0.0';
+      document.getElementById('sumEfficiency').textContent = '%0';
+      container.innerHTML = `
+        <div style="text-align:center; padding:28px 14px; color:var(--muted); font-size:0.82rem; background:var(--glass-inner); border-radius:14px; border:1px dashed var(--border-light);">
+          Henüz kalıcı uyku grafiği kaydı yok.<br>
+          Gece yatarken <strong>"🌙 Uyumayı Başlat"</strong> butonuna bastığında veriler otomatik kaydedilir ve burada görünür.
+        </div>`;
+      return;
+    }
+
+    let totalNetSleepMs = 0;
+    let totalSpanMs = 0;
+    let totalMicroCount = 0;
+
+    container.innerHTML = filtered.map(sess => {
+      const spanMs = Math.max(1, sess.endMs - sess.startMs);
+      let netSleepMs = 0;
+      const microList = [];
+
+      const barsHtml = sess.segments.map(seg => {
+        const segDur = Math.max(1, seg.endMs - seg.startMs);
+        const widthPct = (segDur / spanMs) * 100;
+
+        if (seg.type === 'sleep') {
+          netSleepMs += segDur;
+          return `<div class="t-seg sleep" style="width:${widthPct}%;" title="Kesintisiz Uyku: ${seg.startStr} - ${seg.endStr}"></div>`;
+        } else {
+          microList.push(seg);
+          return `<div class="t-seg micro" style="width:${widthPct}%;" title="Mikro-Uyanıklık (${seg.reason}): ${seg.startStr} - ${seg.endStr}"></div>`;
+        }
+      }).join('');
+
+      totalNetSleepMs += netSleepMs;
+      totalSpanMs += spanMs;
+      totalMicroCount += microList.length;
+
+      const netHours = (netSleepMs / 3600000).toFixed(1);
+      const dayName = getTurkishDayName(sess.date);
+      const shortDate = sess.date.split('-').reverse().slice(0, 2).join('.');
+      const midStr = formatTime(new Date(sess.startMs + spanMs / 2));
+
+      const microChipsHtml = microList.length > 0
+        ? microList.map(m => {
+            const playIcon = m.clipId ? '🎧 Dinle' : '⚡';
+            const clickAttr = m.clipId ? `onclick="playStoredClip('${m.clipId}', this)"` : '';
+            return `<span class="micro-chip" ${clickAttr} title="Ses kaydını dinlemek için tıkla">${playIcon} ${m.startStr}–${m.endStr} • ${m.reason} (${m.peakDb || 30} dB)</span>`;
+          }).join('')
+        : `<span style="font-size:0.71rem; color:var(--emerald);">✨ Kesintisiz uyku (Ortam sessizdi, mikro-uyanıklık saptanmadı)</span>`;
+
+      return `
+        <div class="night-graph-card">
+          <div class="ng-header">
+            <div>
+              <span class="ng-date">${shortDate} ${dayName}</span>
+              <span class="ng-range" style="margin-left:8px;">${sess.startTimeStr} → ${sess.endTimeStr}</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <span class="ng-dur">${netHours} sa net</span>
+              <button onclick="deleteSession(${sess.id})" style="background:transparent; border:none; color:var(--muted); cursor:pointer; font-size:0.85rem;" title="Kaydı Sil">✕</button>
+            </div>
+          </div>
+
+          <div class="timeline-track">${barsHtml}</div>
+
+          <div class="timeline-axis">
+            <span>${sess.startTimeStr}</span>
+            <span>${midStr}</span>
+            <span>${sess.endTimeStr}</span>
+          </div>
+
+          <div class="micro-chips-row">${microChipsHtml}</div>
+
+          <div class="energy-rating-bar">
+            <button class="energy-btn ${sess.energy === 'fresh' ? 'active-fresh' : ''}" onclick="rateSessionEnergy(${sess.id}, 'fresh')">⚡ Zinde (Tam REM)</button>
+            <button class="energy-btn ${sess.energy === 'ok' ? 'active-ok' : ''}" onclick="rateSessionEnergy(${sess.id}, 'ok')">😐 Normal</button>
+            <button class="energy-btn ${sess.energy === 'groggy' ? 'active-groggy' : ''}" onclick="rateSessionEnergy(${sess.id}, 'groggy')">😵‍💫 Ağır / Sersem</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const avgNetHrs = (totalNetSleepMs / filtered.length) / 3600000;
+    const avgMicro = totalMicroCount / filtered.length;
+    const efficiency = Math.round((totalNetSleepMs / totalSpanMs) * 100);
+
+    document.getElementById('sumAvgSleep').textContent = `${avgNetHrs.toFixed(1)} sa`;
+    document.getElementById('sumAvgMicro').textContent = `${avgMicro.toFixed(1)} kez`;
+    document.getElementById('sumEfficiency').textContent = `%${efficiency}`;
+  }
+
+  function deleteSession(id) { state.sessions = state.sessions.filter(s => s.id !== id); saveState(); }
+  function clearAllHistory() { if (confirm('Tüm uyku grafik geçmişini silmek istediğine emin misin?')) { state.sessions = []; saveState(); } }
+  function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state, null, 2));
+    const a = document.createElement('a');
+    a.href = dataStr;
+    a.download = `uyku_grafigi_${new Date().toISOString().split('T')[0]}.json`;
+    a.click();
+  }
+
+  // =========================================================
+  // ALARM SES STÜDYOSU & HESAPLAYICI
+  // =========================================================
+  function selectAlarmTone(toneKey, label) {
+    stopAlarmAudio();
+    selectedTone = toneKey;
+    selectedToneName = label;
+    document.getElementById('activeAlarmToneLabel').textContent = label;
+    ['chime', 'birds', 'digital', 'siren'].forEach(k => {
+      const el = document.getElementById('tone_' + k);
+      if (el) el.classList.toggle('active', k === toneKey);
+    });
+  }
+
+  function handleCustomMp3(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    stopAlarmAudio();
+    const url = URL.createObjectURL(file);
+    customAudioElement = new Audio(url);
+    customAudioElement.loop = true;
+    selectedTone = 'custom';
+    selectedToneName = file.name;
+    document.getElementById('customMp3Name').textContent = `🎵 ${file.name}`;
+    document.getElementById('customMp3Name').style.color = 'var(--emerald)';
+    document.getElementById('activeAlarmToneLabel').textContent = file.name;
+    ['chime', 'birds', 'digital', 'siren'].forEach(k => document.getElementById('tone_' + k).classList.remove('active'));
+  }
+
+  function togglePreviewSound() {
+    if (isPreviewing) stopAlarmAudio();
+    else playSelectedAlarmSound(true);
+  }
+
+  function stopAlarmAudio() {
+    isPreviewing = false;
+    const btn = document.getElementById('testSoundBtn');
+    if (btn) { btn.textContent = '▶ Sesi Test Et'; btn.classList.remove('playing'); }
+    if (activeAlarmLoop) { clearInterval(activeAlarmLoop); activeAlarmLoop = null; }
+    if (customAudioElement) { customAudioElement.pause(); customAudioElement.currentTime = 0; }
+  }
+
+  function playSelectedAlarmSound(isTestMode = false) {
+    initAudio();
+    stopAlarmAudio();
+    if (isTestMode) {
+      isPreviewing = true;
+      const btn = document.getElementById('testSoundBtn');
+      btn.textContent = '⏹ Durdur';
+      btn.classList.add('playing');
+    }
+
+    if (selectedTone === 'custom' && customAudioElement) {
+      customAudioElement.volume = isTestMode ? 0.65 : 0.15;
+      customAudioElement.play().catch(() => {});
+      if (!isTestMode) {
+        activeAlarmLoop = setInterval(() => {
+          if (customAudioElement.volume < 0.95) customAudioElement.volume = Math.min(1.0, customAudioElement.volume + 0.08);
+        }, 2000);
+      }
+      return;
+    }
+
+    let step = 0;
+    let vol = isTestMode ? 0.35 : 0.04;
+
+    if (selectedTone === 'chime') {
+      const notes = [440, 554.37, 659.25, 880];
+      const playOnce = () => {
+        vol = Math.min(0.55, vol + 0.03);
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = notes[step % notes.length];
+        g.gain.setValueAtTime(0.005, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(vol, audioCtx.currentTime + 0.15);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.3);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 1.3);
+        step++;
+      };
+      playOnce();
+      activeAlarmLoop = setInterval(playOnce, 1400);
+    } else if (selectedTone === 'birds') {
+      const playChirp = () => {
+        vol = Math.min(0.45, vol + 0.025);
+        for (let b = 0; b < 3; b++) {
+          const startT = audioCtx.currentTime + b * 0.28;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'sine';
+          const baseF = 2100 + Math.random() * 700;
+          osc.frequency.setValueAtTime(baseF, startT);
+          osc.frequency.exponentialRampToValueAtTime(baseF + 950, startT + 0.09);
+          osc.frequency.exponentialRampToValueAtTime(baseF - 200, startT + 0.2);
+          g.gain.setValueAtTime(0.001, startT);
+          g.gain.linearRampToValueAtTime(vol, startT + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, startT + 0.21);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(startT); osc.stop(startT + 0.22);
+        }
+      };
+      playChirp();
+      activeAlarmLoop = setInterval(playChirp, 1800);
+    } else if (selectedTone === 'digital') {
+      const playBeeps = () => {
+        vol = Math.min(0.5, vol + 0.04);
+        for (let i = 0; i < 3; i++) {
+          const t = audioCtx.currentTime + i * 0.16;
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.value = 1850;
+          g.gain.setValueAtTime(vol * 0.45, t);
+          g.gain.setValueAtTime(0.001, t + 0.09);
+          osc.connect(g); g.connect(audioCtx.destination);
+          osc.start(t); osc.stop(t + 0.1);
+        }
+      };
+      playBeeps();
+      activeAlarmLoop = setInterval(playBeeps, 1200);
+    } else if (selectedTone === 'siren') {
+      const playSweep = () => {
+        vol = Math.min(0.6, vol + 0.045);
+        const osc = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(380, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(980, audioCtx.currentTime + 0.9);
+        g.gain.setValueAtTime(0.01, audioCtx.currentTime);
+        g.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.45);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 1.0);
+        osc.connect(g); g.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 1.0);
+      };
+      playSweep();
+      activeAlarmLoop = setInterval(playSweep, 1150);
+    }
+  }
+
+  // Nefes Rehberi, Ses Mikseri & Checklist
+  function toggleBreathing() {
+    if (breathingActive) {
+      breathingActive = false;
+      clearTimeout(breathTimeout);
+      document.getElementById('breathOrb').className = 'breath-orb';
+      document.getElementById('breathToggleBtn').textContent = 'Başlat';
+      document.getElementById('breathLabel').textContent = 'Tamamlandı • Gözlerini Kapatabilirsin';
+    } else {
+      breathingActive = true;
+      breathCycleCount = 0;
+      document.getElementById('breathToggleBtn').textContent = 'Durdur';
+      runBreathCycle();
+    }
+  }
+
+  function runBreathCycle() {
+    if (!breathingActive) return;
+    breathCycleCount++;
+    if (breathCycleCount > 5) { toggleBreathing(); return; }
+    const orb = document.getElementById('breathOrb');
+    const lbl = document.getElementById('breathLabel');
+    const sub = document.getElementById('breathSub');
+    orb.className = 'breath-orb inhale';
+    lbl.textContent = 'Burundan Yavaşça Nefes Al (4 sn)';
+    sub.textContent = `Döngü ${breathCycleCount} / 5`;
+    breathTimeout = setTimeout(() => {
+      if (!breathingActive) return;
+      orb.className = 'breath-orb hold';
+      lbl.textContent = 'Nefesini Tut (7 sn)';
+      breathTimeout = setTimeout(() => {
+        if (!breathingActive) return;
+        orb.className = 'breath-orb exhale';
+        lbl.textContent = 'Ağızdan Sakince Boşalt (8 sn)';
+        breathTimeout = setTimeout(() => runBreathCycle(), 8000);
+      }, 7000);
+    }, 4000);
+  }
+
+  function setBinauralMode(m) {
+    binaural.mode = m;
+    document.getElementById('pillDelta').classList.toggle('active', m === 'delta');
+    document.getElementById('pillTheta').classList.toggle('active', m === 'theta');
+    if (binaural.rightOsc) {
+      const diff = m === 'delta' ? 2.5 : 5.5;
+      binaural.rightOsc.frequency.setTargetAtTime(136.1 + diff, audioCtx.currentTime, 0.1);
+    }
+  }
+
+  function setBinauralVol(val) {
+    val = parseFloat(val);
+    binaural.vol = val;
+    document.getElementById('valBinaural').textContent = `%${Math.round(val * 100)}`;
+    if (val > 0) {
+      initAudio();
+      if (!binaural.leftOsc) {
+        const diff = binaural.mode === 'delta' ? 2.5 : 5.5;
+        const leftOsc = audioCtx.createOscillator();
+        const rightOsc = audioCtx.createOscillator();
+        leftOsc.type = 'sine'; rightOsc.type = 'sine';
+        leftOsc.frequency.value = 136.1; rightOsc.frequency.value = 136.1 + diff;
+        const merger = audioCtx.createChannelMerger(2);
+        const g = audioCtx.createGain();
+        g.gain.value = val * 0.18;
+        leftOsc.connect(merger, 0, 0); rightOsc.connect(merger, 0, 1);
+        merger.connect(g); g.connect(audioCtx.destination);
+        leftOsc.start(); rightOsc.start();
+        binaural.leftOsc = leftOsc; binaural.rightOsc = rightOsc; binaural.gain = g;
+      } else {
+        binaural.gain.gain.setTargetAtTime(val * 0.18, audioCtx.currentTime, 0.05);
+      }
+    } else if (binaural.leftOsc) {
+      try { binaural.leftOsc.stop(); binaural.rightOsc.stop(); } catch(e) {}
+      binaural.leftOsc.disconnect(); binaural.rightOsc.disconnect();
+      binaural.leftOsc = null; binaural.rightOsc = null; binaural.gain = null;
+    }
+  }
+
+  function createNoiseBuffer(type) {
+    const bufferSize = 3 * audioCtx.sampleRate;
+    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const out = buffer.getChannelData(0);
+    if (type === 'brown') {
+      let last = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const w = Math.random() * 2 - 1;
+        out[i] = (last + 0.02 * w) / 1.02;
+        last = out[i]; out[i] *= 3.5;
+      }
+    } else if (type === 'pink') {
+      let b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+      for (let i = 0; i < bufferSize; i++) {
+        const w = Math.random() * 2 - 1;
+        b0 = 0.99886*b0 + w*0.0555179; b1 = 0.99332*b1 + w*0.0750759;
+        b2 = 0.96900*b2 + w*0.1538520; b3 = 0.86650*b3 + w*0.3104856;
+        b4 = 0.55000*b4 + w*0.5329522; b5 = -0.7616*b5 - w*0.0168980;
+        out[i] = (b0+b1+b2+b3+b4+b5+b6 + w*0.5362) * 0.045;
+        b6 = w * 0.115926;
+      }
+    } else if (type === 'rumble') {
+      let last = 0;
+      for (let i = 0; i < bufferSize; i++) {
+        const w = Math.random() * 2 - 1;
+        out[i] = (last + 0.008 * w) / 1.008;
+        last = out[i];
+        const crackle = Math.random() > 0.9992 ? (Math.random() * 0.25) : 0;
+        out[i] = out[i] * 5.0 + crackle;
+      }
+    }
+    return buffer;
+  }
+
+  function setChannelVol(type, val) {
+    val = parseFloat(val);
+    channels[type].vol = val;
+    const labelMap = { brown: 'valBrown', pink: 'valPink', rumble: 'valRumble' };
+    document.getElementById(labelMap[type]).textContent = `%${Math.round(val * 100)}`;
+    if (val > 0) {
+      initAudio();
+      if (!channels[type].node) {
+        const src = audioCtx.createBufferSource();
+        src.buffer = createNoiseBuffer(type);
+        src.loop = true;
+        const g = audioCtx.createGain();
+        g.gain.value = val * 0.5;
+        src.connect(g); g.connect(audioCtx.destination);
+        src.start();
+        channels[type].node = src; channels[type].gain = g;
+      } else {
+        channels[type].gain.gain.setTargetAtTime(val * 0.5, audioCtx.currentTime, 0.05);
+      }
+    } else if (channels[type].node) {
+      try { channels[type].node.stop(); } catch(e) {}
+      channels[type].node.disconnect();
+      channels[type].node = null; channels[type].gain = null;
+    }
+  }
+
+  function setSleepTimer(mins) {
+    mins = parseInt(mins);
+    if (sleepTimerInterval) clearInterval(sleepTimerInterval);
+    if (mins === 0) { sleepTimerEnd = null; document.getElementById('sleepTimerStatus').textContent = 'Süresiz'; return; }
+    sleepTimerEnd = Date.now() + mins * 60000;
+    sleepTimerInterval = setInterval(() => {
+      const rem = sleepTimerEnd - Date.now();
+      if (rem <= 0) {
+        clearInterval(sleepTimerInterval);
+        ['brown', 'pink', 'rumble'].forEach(t => {
+          document.getElementById('slider' + t.charAt(0).toUpperCase() + t.slice(1)).value = 0;
+          setChannelVol(t, 0);
+        });
+        document.getElementById('sliderBinaural').value = 0;
+        setBinauralVol(0);
+        document.getElementById('sleepTimerSelect').value = "0";
+        document.getElementById('sleepTimerStatus').textContent = 'Kapandı';
+        return;
+      }
+      const m = Math.floor(rem / 60000);
+      const s = Math.floor((rem % 60000) / 1000);
+      document.getElementById('sleepTimerStatus').textContent = `${m}:${String(s).padStart(2,'0')} kaldı`;
+    }, 1000);
+  }
+
+  function renderChecklist() {
+    const container = document.getElementById('checklistContainer');
+    container.innerHTML = '';
+    let doneCount = 0;
+    state.checklist.forEach((item, idx) => {
+      if (item.done) doneCount++;
+      const div = document.createElement('div');
+      div.className = 'check-item' + (item.done ? ' done' : '');
+      div.onclick = () => { state.checklist[idx].done = !state.checklist[idx].done; saveState(); };
+      div.innerHTML = `
+        <input type="checkbox" ${item.done ? 'checked' : ''} onclick="event.stopPropagation(); state.checklist[${idx}].done = !state.checklist[${idx}].done; saveState();">
+        <div class="check-text"><strong>${item.title}</strong><span>${item.desc}</span></div>
+      `;
+      container.appendChild(div);
+    });
+    document.getElementById('checkCountBadge').textContent = `${doneCount} / ${state.checklist.length}`;
+    document.getElementById('checklistBar').style.width = `${(doneCount / state.checklist.length) * 100}%`;
+  }
+
+  function resetChecklist() { state.checklist.forEach(i => i.done = false); saveState(); }
+
+  function setNow() {
+    const now = new Date();
+    document.getElementById('targetTime').value = `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+    calculateCycles();
+  }
+
+  function setMode(newMode) {
+    mode = newMode;
+    document.getElementById('tabSleep').classList.toggle('active', mode === 'sleep');
+    document.getElementById('tabWake').classList.toggle('active', mode === 'wake');
+    document.getElementById('timeLabel').textContent = mode === 'sleep' ? 'Yatış Saati:' : 'Hedef Uyanış Saati:';
+    if (mode === 'wake') document.getElementById('targetTime').value = '10:00';
+    else setNow();
+    calculateCycles();
+  }
+
+  function formatTime(d) {
+    return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function calculateCycles() {
+    const timeVal = document.getElementById('targetTime').value;
+    if (!timeVal) return;
+    const fallAsleep = parseInt(document.getElementById('fallAsleep').value) || 0;
+    const [h, m] = timeVal.split(':').map(Number);
+
+    const baseDate = new Date();
+    baseDate.setHours(h, m, 0, 0);
+    if (baseDate < new Date() && mode === 'wake') baseDate.setDate(baseDate.getDate() + 1);
+
+    const grid = document.getElementById('cyclesGrid');
+    grid.innerHTML = '';
+    const cLen = state.cycleMinutes;
+
+    document.getElementById('resultsTitle').textContent = mode === 'sleep'
+      ? `Kişisel REM (${cLen} dk) bitişine denk gelen uyanma saatleri:`
+      : `Bu saatte zinde kalkmak için yatağa girmen gereken saatler:`;
+
+    [3, 4, 5, 6].forEach(c => {
+      const totalMins = c * cLen;
+      const calcDate = new Date(baseDate.getTime());
+      if (mode === 'sleep') calcDate.setMinutes(calcDate.getMinutes() + fallAsleep + totalMins);
+      else calcDate.setMinutes(calcDate.getMinutes() - fallAsleep - totalMins);
+
+      const hrs = totalMins / 60;
+      const debtDiff = (hrs - 7.5).toFixed(1);
+      const debtText = debtDiff >= 0 ? `+${debtDiff}s uyku rezervi` : `${debtDiff}s uyku açığı`;
+      const debtColor = debtDiff >= 0 ? 'var(--emerald)' : 'var(--micro-yellow)';
+
+      const box = document.createElement('div');
+      box.className = 'cycle-box' + (c === 5 ? ' recommended' : '');
+      box.innerHTML = `
+        <div class="cycle-time">${formatTime(calcDate)}</div>
+        <div class="cycle-meta">${c} REM • ${hrs.toFixed(1).replace('.0','')} saat</div>
+        <div class="cycle-debt" style="color:${debtColor}">${debtText}</div>
+      `;
+
+      box.onclick = () => {
+        document.querySelectorAll('.cycle-box').forEach(b => b.classList.remove('selected'));
+        box.classList.add('selected');
+        const alarmTarget = mode === 'sleep' ? calcDate : baseDate;
+        startAlarm(alarmTarget);
+      };
+      grid.appendChild(box);
+    });
+
+    const defSleep = new Date();
+    defSleep.setHours(24, 30, 0, 0);
+    const cutoff = new Date(defSleep.getTime() - 7.5 * 3600000);
+    document.getElementById('caffeineCutoff').textContent = formatTime(cutoff);
+  }
+
+  function startAlarm(targetDate) {
+    initAudio();
+    stopAlarmAudio();
+    if (targetDate <= new Date()) targetDate.setDate(targetDate.getDate() + 1);
+    alarmTimestamp = targetDate.getTime();
+    isRinging = false;
+    rampTriggered = false;
+
+    document.getElementById('alarmBar').classList.add('active');
+    document.getElementById('alarmTargetText').textContent = formatTime(targetDate);
+    document.getElementById('oledAlarmInfo').textContent = `REM Uyanış Alarmı: ${formatTime(targetDate)}`;
+
+    if (alarmInterval) clearInterval(alarmInterval);
+    alarmInterval = setInterval(updateCountdown, 1000);
+    updateCountdown();
+  }
+
+  function updateCountdown() {
+    if (!alarmTimestamp) return;
+    const diff = alarmTimestamp - Date.now();
+
+    if (diff <= 180000 && diff > 0 && !rampTriggered) {
+      rampTriggered = true;
+      ['brown', 'pink', 'rumble'].forEach(t => {
+        if (channels[t].gain) channels[t].gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + (diff / 1000));
+      });
+      if (binaural.gain) binaural.gain.gain.linearRampToValueAtTime(0.005, audioCtx.currentTime + (diff / 1000));
+    }
+
+    if (diff <= 0) {
+      document.getElementById('countdownText').textContent = "UYANMA VAKTİ!";
+      document.getElementById('oledAlarmInfo').textContent = "UYANMA VAKTİ!";
+      if (!isRinging) {
+        isRinging = true;
+        if (sessionActive) finishAutoSleepSession();
+        playSelectedAlarmSound(false);
+      }
+      return;
+    }
+
+    const hrs = Math.floor(diff / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    const secs = Math.floor((diff % 60000) / 1000);
+    document.getElementById('countdownText').textContent =
+      `${String(hrs).padStart(2,'0')}:${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+  }
+
+  function cancelAlarm() {
+    alarmTimestamp = null;
+    isRinging = false;
+    rampTriggered = false;
+    stopAlarmAudio();
+    clearInterval(alarmInterval);
+    document.getElementById('alarmBar').classList.remove('active');
+    document.getElementById('oledAlarmInfo').textContent = 'Alarm kurulu değil';
+  }
+
+  function toggleOled(show) {
+    const el = document.getElementById('oledOverlay');
+    el.classList.toggle('active', show);
+    if (show && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+    else if (!show && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  }
+
+  setInterval(() => {
+    document.getElementById('oledClock').textContent = formatTime(new Date());
+  }, 1000);
+
+  // Başlangıç
+  openClipsDB();
+  recoverCrashedDraft();
+  document.getElementById('cycleLengthBadge').textContent = `Döngü: ${state.cycleMinutes} dk`;
+  renderChecklist();
+  renderSleepGraphs();
+  loadAmberArticle();
+  initSudoku(6);
+  renderWakeExercises();
+  renderWakeChecklist();
+  updateSleepAiBadge();
+  setNow();
+</script>
+</body>
+</html>

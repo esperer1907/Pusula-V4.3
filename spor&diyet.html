@@ -1,0 +1,1881 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beslenme & Antrenman Merkezi (07 + Fotoğraf)</title>
+<style>
+  :root {
+    --bg-main: #121215;
+    --bg-card: #1c1c21;
+    --bg-card-hover: #23232a;
+    --bg-input: #141418;
+    --border-color: #2a2a33;
+    --text-main: #f4f4f5;
+    --text-muted: #9ca3af;
+    --accent-diet: #10b981;
+    --accent-diet-hover: #059669;
+    --accent-sport: #d63638;
+    --accent-sport-hover: #b92b2d;
+    --accent-warn: #f2b84b;
+    --danger: #ef4444;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  body {
+    background-color: var(--bg-main);
+    color: var(--text-main);
+    line-height: 1.5;
+    padding-bottom: 90px;
+  }
+
+  header {
+    background-color: #17171b;
+    border-bottom: 1px solid var(--border-color);
+    padding: 16px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .brand {
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .main-nav {
+    display: flex;
+    gap: 10px;
+    background: var(--bg-main);
+    padding: 5px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    padding: 10px 20px;
+    border-radius: 7px;
+    font-weight: 600;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-btn.active-diet { background-color: var(--accent-diet); color: #fff; }
+  .nav-btn.active-sport { background-color: var(--accent-sport); color: #fff; }
+
+  .container {
+    max-width: 1200px;
+    margin: 24px auto;
+    padding: 0 20px;
+  }
+
+  .section-view { display: none; animation: fadeIn 0.25s ease; }
+  .section-view.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+
+  .card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .card-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border-color);
+    padding-bottom: 10px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  input, select {
+    width: 100%;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+  }
+
+  input:focus, select:focus { outline: none; border-color: var(--accent-diet); }
+
+  .btn {
+    border: none;
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+    transition: 0.2s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-diet { background: var(--accent-diet); color: #fff; }
+  .btn-diet:hover { background: var(--accent-diet-hover); }
+  .btn-sport { background: var(--accent-sport); color: #fff; }
+  .btn-sport:hover { background: var(--accent-sport-hover); }
+  .btn-outline { background: transparent; border: 1px solid var(--border-color); color: var(--text-main); }
+  .btn-outline:hover { background: var(--bg-card-hover); }
+
+  .macro-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .macro-box {
+    background: var(--bg-input);
+    padding: 10px;
+    border-radius: 8px;
+    text-align: center;
+    border: 1px solid var(--border-color);
+  }
+
+  .macro-val { font-size: 1.15rem; font-weight: 700; color: var(--accent-diet); }
+  .macro-lbl { font-size: 0.75rem; color: var(--text-muted); }
+
+  .recipe-item {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+
+  .recipe-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .badge {
+    font-size: 0.72rem;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--accent-diet);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+  }
+
+  .badge-gut {
+    background: rgba(242, 184, 75, 0.15);
+    color: var(--accent-warn);
+    border-color: rgba(242, 184, 75, 0.3);
+  }
+
+  .recipe-steps {
+    font-size: 0.88rem;
+    color: #d4d4d4;
+    margin-top: 8px;
+    padding-left: 16px;
+  }
+
+  .recipe-steps li { margin-bottom: 4px; }
+
+  .market-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+
+  .market-item.checked { opacity: 0.5; text-decoration: line-through; }
+  .market-gram { font-weight: 700; color: var(--accent-diet); font-size: 0.9rem; }
+
+  .sport-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+
+  .option-card {
+    background: var(--bg-input);
+    border: 2px solid var(--border-color);
+    border-radius: 12px;
+    padding: 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .option-card.selected {
+    border-color: var(--accent-sport);
+    background: rgba(214, 54, 56, 0.1);
+  }
+
+  .option-check {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 0.85rem;
+  }
+
+  .option-card.selected .option-check {
+    background: var(--accent-sport);
+    border-color: var(--accent-sport);
+    color: #fff;
+  }
+
+  .day-tabs {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 10px;
+    margin-bottom: 16px;
+  }
+
+  .day-pill {
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-weight: 600;
+    font-size: 0.85rem;
+  }
+
+  .day-pill.active {
+    background: var(--accent-sport);
+    color: #fff;
+    border-color: var(--accent-sport);
+  }
+
+  /* Hareket Kartı: Animasyon + Fotoğraf Yan Yana */
+  .exercise-card {
+    display: grid;
+    grid-template-columns: 220px 220px 1fr;
+    gap: 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 14px;
+    align-items: center;
+  }
+
+  @media (max-width: 860px) {
+    .exercise-card { grid-template-columns: 1fr 1fr; }
+    .exercise-info { grid-column: 1 / -1; }
+  }
+
+  @media (max-width: 520px) {
+    .exercise-card { grid-template-columns: 1fr; }
+  }
+
+  .anim-stage, .photo-stage {
+    width: 220px;
+    height: 156px;
+    background: radial-gradient(circle at 50% 30%, #2c313c 0%, #17191f 100%);
+    border: 1px solid #444b59;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 0 22px rgba(0,0,0,0.55);
+  }
+
+  .photo-stage {
+    background: #ffffff;
+    cursor: pointer;
+  }
+
+  .photo-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.2s;
+  }
+
+  .photo-stage:hover img {
+    transform: scale(1.03);
+  }
+
+  .photo-fallback {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    color: #cbd5e1;
+    background: #1a1d24;
+    width: 100%;
+    height: 100%;
+    font-size: 0.78rem;
+  }
+
+  .photo-controls {
+    position: absolute;
+    bottom: 6px;
+    left: 6px;
+    right: 6px;
+    display: flex;
+    justify-content: space-between;
+    gap: 4px;
+  }
+
+  .mini-pill-btn {
+    background: rgba(15, 23, 42, 0.85);
+    color: #f8fafc;
+    border: 1px solid rgba(255,255,255,0.18);
+    border-radius: 5px;
+    padding: 2px 7px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mini-pill-btn:hover {
+    background: var(--accent-sport);
+  }
+
+  .anim-stage canvas {
+    display: block;
+    width: 220px;
+    height: 156px;
+  }
+
+  .muscle-tag {
+    position: absolute;
+    bottom: 6px;
+    right: 8px;
+    font-size: 0.66rem;
+    font-weight: 600;
+    color: #f8fafc;
+    background: rgba(30, 45, 77, 0.88);
+    border: 1px solid rgba(242, 184, 75, 0.35);
+    padding: 2px 7px;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+
+  .cam-tag {
+    position: absolute;
+    top: 6px;
+    left: 8px;
+    font-size: 0.62rem;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #f2b84b;
+    background: rgba(214, 54, 56, 0.85);
+    padding: 2px 6px;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* Floating Bottom-Left AI Widget */
+  .ai-fab {
+    position: fixed;
+    bottom: 22px;
+    left: 22px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #10b981, #047857);
+    border: 3px solid #f0f0f0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+    cursor: pointer;
+    z-index: 999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.3s;
+  }
+
+  .ai-fab.sport-mode { background: linear-gradient(135deg, #d63638, #1e2d4d); }
+  .ai-fab:hover { transform: scale(1.07); }
+
+  .ai-fab-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    background: var(--accent-warn);
+    color: #111;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 6px;
+    border-radius: 10px;
+  }
+
+  .ai-chat-window {
+    position: fixed;
+    bottom: 98px;
+    left: 22px;
+    width: 360px;
+    max-width: calc(100vw - 44px);
+    height: 460px;
+    background: #1e1e1e;
+    border: 1px solid var(--border-color);
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.75);
+    z-index: 998;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .ai-chat-window.open { display: flex; }
+
+  .ai-chat-header {
+    background: #282828;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .ai-persona-info { display: flex; align-items: center; gap: 10px; }
+
+  .ai-messages {
+    flex: 1;
+    padding: 14px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 0.88rem;
+  }
+
+  .msg { padding: 10px 12px; border-radius: 10px; max-width: 86%; line-height: 1.4; }
+  .msg-ai { background: #2e2e2e; border: 1px solid #404040; align-self: flex-start; }
+  .msg-user { background: var(--accent-diet); color: #fff; align-self: flex-end; }
+  .msg-user.sport-msg { background: var(--accent-sport); }
+  .msg-ai strong { color: #ffffff; }
+  .msg-ai ul, .msg-ai ol { padding-left: 18px; margin: 6px 0; }
+  .msg-ai li { margin-bottom: 3px; }
+  .ai-api-status { font-size: 0.68rem; padding: 2px 7px; border-radius: 99px; font-weight: 700; display: inline-block; margin-top: 3px; }
+  .ai-api-status.ok { background: rgba(16,185,129,0.18); color: #34d399; border: 1px solid rgba(16,185,129,0.35); }
+  .ai-api-status.missing { background: rgba(245,158,11,0.18); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); cursor: pointer; }
+
+  .ai-quick-prompts {
+    padding: 8px 12px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    border-top: 1px solid #333;
+    background: #232323;
+  }
+
+  .quick-chip {
+    background: #323232;
+    border: 1px solid #484848;
+    color: #ddd;
+    font-size: 0.75rem;
+    padding: 5px 9px;
+    border-radius: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .quick-chip:hover { background: #404040; }
+
+  .ai-input-area {
+    display: flex;
+    padding: 10px;
+    gap: 8px;
+    border-top: 1px solid var(--border-color);
+    background: #252525;
+  }
+</style>
+</head>
+<body>
+
+<input type="file" id="custom-photo-picker" accept="image/*" style="display:none" onchange="handleCustomPhotoUpload(event)">
+
+<header>
+  <div class="brand">
+    <span>⚡</span>
+    <span>Mutfak & Antrenman İstasyonu</span>
+  </div>
+  <nav class="main-nav">
+    <button id="tab-diet" class="nav-btn active-diet" onclick="switchSection('diet')">🥗 Diyet & Market</button>
+    <button id="tab-sport" class="nav-btn" onclick="switchSection('sport')">💪 Spor & Esneklik</button>
+  </nav>
+</header>
+
+<div class="container">
+
+  <!-- ==================== BÖLÜM 1: DİYET & MARKET ==================== -->
+  <div id="section-diet" class="section-view active">
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>📏 Vücut Ölçüleri & Günlük Hedef</span>
+          <span style="font-size:0.78rem; color:var(--text-muted);">Otomatik Hesaplanır</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Boy (cm)</label>
+            <input type="number" id="user-height" value="182" oninput="recalcDiet()">
+          </div>
+          <div class="form-group">
+            <label>Kilo (kg)</label>
+            <input type="number" id="user-weight" value="81" oninput="recalcDiet()">
+          </div>
+          <div class="form-group">
+            <label>Yaş</label>
+            <input type="number" id="user-age" value="24" oninput="recalcDiet()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Hedef</label>
+            <select id="user-goal" onchange="recalcDiet()">
+              <option value="recomp" selected>Yağ Yakımı + Kas Koruma (Recomp)</option>
+              <option value="cut">Hızlı Yağ Yakımı (Definasyon)</option>
+              <option value="bulk">Temiz Kas Kazanımı</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Market Süresi</label>
+            <select id="market-days" onchange="recalcDiet()">
+              <option value="5">5 Günlük Hafta İçi</option>
+              <option value="7" selected>7 Günlük Haftalık</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="macro-bar">
+          <div class="macro-box">
+            <div class="macro-val" id="res-kcal">2320</div>
+            <div class="macro-lbl">Günlük kcal</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="res-prot">162g</div>
+            <div class="macro-lbl">Protein</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="res-carb">255g</div>
+            <div class="macro-lbl">Karbonhidrat</div>
+          </div>
+          <div class="macro-box">
+            <div class="macro-val" id="res-fat">72g</div>
+            <div class="macro-lbl">Sağlıklı Yağ</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🦠 Bağırsak Sağlığı & Verimli Mutfak Kuralı</span>
+        </div>
+        <p style="font-size:0.9rem; color:#d4d4d4; margin-bottom:12px;">
+          Sürekli <strong>tavuk + makarna + salata</strong> döngüsü tek tip bakteri florası oluşturur ve bir süre sonra şişkinlik ya da kabızlık yapar. Bütçeyi bozmadan en verimli dokunuşlar:
+        </p>
+        <ul style="font-size:0.86rem; color:#cccccc; padding-left:18px; display:flex; flex-direction:column; gap:8px;">
+          <li><strong>Dirençli Nişasta Hilesi:</strong> Makarna veya pirinci haşlayıp soğuttuktan sonra buzdolabında bekletip ısıttığında glisemik yükü düşer, bağırsaktaki faydalı bakterilere prebiyotik yakıt olur.</li>
+          <li><strong>Günde 1 Bardak Kefir / Ev Yoğurdu:</strong> Öğün sonuna 200 ml sade kefir veya 3 kaşık yoğurt eklemek protein sindirimini hızlandırır.</li>
+          <li><strong>Yeşil Muz & Yulaf:</strong> Çözünür lif (beta-glukan) bağırsak duvarını onarır.</li>
+          <li><strong>Zeytinyağı + Limon + Elma Sirkesi:</strong> Salataya 1 tatlı kaşığı doğal sirke eklemek mide asidini dengeler, tavuğun hazmını kolaylaştırır.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title">
+          <span>🍳 Tavuk - Makarna - Salata Verimli Alternatifleri</span>
+          <button class="btn btn-outline" style="padding:4px 10px; font-size:0.8rem;" onclick="cycleMenuVariant()">Alternatif Değiştir ↻</button>
+        </div>
+        <div id="recipes-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🛒 Gramajlı Market Alışveriş Listesi</span>
+          <button class="btn btn-diet" style="padding:5px 12px; font-size:0.8rem;" onclick="copyMarketList()">Listeyi Kopyala 📋</button>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">
+          Boy/kilo ve seçtiğin menü varyasyonuna göre çiğ/net gramajlar otomatik hesaplandı. Aldıklarının üstüne tıkla:
+        </p>
+        <div id="market-list-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== BÖLÜM 2: SPOR & ESNEKLİK ==================== -->
+  <div id="section-sport" class="section-view">
+    <div class="card" style="margin-bottom:20px;">
+      <div class="card-title">
+        <span>🎯 Antrenman Odaklarını Seç (Birden Fazla Seçebilirsin)</span>
+        <span style="font-size:0.8rem; color:#f2b84b;">Seçimine göre program anında güncellenir</span>
+      </div>
+
+      <div class="sport-options">
+        <div class="option-card selected" id="opt-flex" onclick="toggleSportOption('flex')">
+          <div class="option-check">✓</div>
+          <h3 style="font-size:1rem; margin-bottom:6px; color:#f2b84b;">1. Esneklik & Mobilite</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted);">Masa başı tutulmalarını açan, kalça-omuz-arka bacak esnekliğini artıran akıcı hareketler.</p>
+        </div>
+
+        <div class="option-card selected" id="opt-bodyweight" onclick="toggleSportOption('bodyweight')">
+          <div class="option-check">✓</div>
+          <h3 style="font-size:1rem; margin-bottom:6px; color:#f2b84b;">2. Evde Malzemesiz Kas Kazanımı</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted);">Şınav, mekik, plank ve squat varyasyonlarıyla vücut ağırlığıyla güç ve hacim.</p>
+        </div>
+
+        <div class="option-card" id="opt-equipment" onclick="toggleSportOption('equipment')">
+          <div class="option-check"></div>
+          <h3 style="font-size:1rem; margin-bottom:6px; color:#f2b84b;">3. Evde Temel Ekipman (Bar / Dambıl / Barfiks)</h3>
+          <p style="font-size:0.84rem; color:var(--text-muted);">Barbell, ağırlık plakaları ve barfiks demiri ile hipertrofi ve kuvvet odaklı hareketler.</p>
+        </div>
+      </div>
+
+      <div id="coach-directive" style="background:rgba(214,54,56,0.12); border:1px solid rgba(214,54,56,0.38); border-radius:10px; padding:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <strong style="color:#f2b84b;">🏋️ Koç 07 Notu:</strong>
+          <span id="coach-directive-text" style="font-size:0.9rem; color:#e5e7eb;">Şu an Esneklik + Malzemesiz (Şınav/Mekik temelli) başlangıç planı aktif.</span>
+        </div>
+        <button class="btn btn-sport" style="padding:7px 14px; font-size:0.82rem;" onclick="toggleAiChat(true)">Koça Danış 💬</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>📅 Haftalık Gün Gün Antrenman — Animasyon & Fotoğraf Yan Yana</span>
+      </div>
+
+      <div class="day-tabs" id="day-tabs"></div>
+      <div id="day-workout-content"></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ==================== SOL ALT YUVARLAK AI ASİSTAN ==================== -->
+<button class="ai-fab" id="ai-fab-btn" onclick="toggleAiChat()" title="AI Aşçı & Spor Koçu">
+  <span class="ai-fab-badge" id="ai-role-badge">AŞÇI</span>
+  <svg id="ai-avatar-svg" width="42" height="42" viewBox="0 0 64 64" fill="none"></svg>
+</button>
+
+<div class="ai-chat-window" id="ai-chat-window">
+  <div class="ai-chat-header">
+    <div class="ai-persona-info">
+      <div id="chat-header-icon" style="font-size:1.4rem;">👨‍🍳</div>
+      <div>
+        <div id="chat-header-title" style="font-weight:700; font-size:0.95rem;">Şef AI (Diyet & Market)</div>
+        <div id="chat-header-sub" style="font-size:0.75rem; color:var(--accent-diet);">Bağırsak dostu tarifler & gramaj hesabı</div>
+      </div>
+    </div>
+    <button onclick="toggleAiChat(false)" style="background:none; border:none; color:#aaa; font-size:1.2rem; cursor:pointer;">✕</button>
+  </div>
+
+  <div class="ai-messages" id="ai-messages"></div>
+  <div class="ai-quick-prompts" id="ai-quick-prompts"></div>
+
+  <div class="ai-input-area">
+    <input type="text" id="ai-user-input" placeholder="Şefe veya koça sor..." onkeypress="if(event.key==='Enter') sendAiMessage()">
+    <button class="btn btn-diet" id="ai-send-btn" onclick="sendAiMessage()">Gönder</button>
+  </div>
+</div>
+
+<script>
+  let currentSection = 'diet';
+  let menuVariantIndex = 0;
+  let selectedSportOptions = { flex: true, bodyweight: true, equipment: false };
+  let selectedDayIndex = 0;
+  let activeCanvases = [];
+  let pendingPhotoExId = null;
+
+  const IMG_BASE = "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
+
+  // Kullanıcı özel fotoğraf yüklemeleri (localStorage)
+  function getCustomPhotos() {
+    try { return JSON.parse(localStorage.getItem('custom_ex_photos') || '{}'); }
+    catch { return {}; }
+  }
+  function saveCustomPhoto(exId, dataUrl) {
+    const map = getCustomPhotos();
+    map[exId] = dataUrl;
+    try { localStorage.setItem('custom_ex_photos', JSON.stringify(map)); } catch {}
+  }
+
+  function triggerPhotoUpload(exId, ev) {
+    if (ev) ev.stopPropagation();
+    pendingPhotoExId = exId;
+    document.getElementById('custom-photo-picker').click();
+  }
+
+  function handleCustomPhotoUpload(ev) {
+    const file = ev.target.files[0];
+    if (!file || !pendingPhotoExId) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      saveCustomPhoto(pendingPhotoExId, e.target.result);
+      renderDayContent(selectedDayIndex);
+    };
+    reader.readAsDataURL(file);
+    ev.target.value = '';
+  }
+
+  function togglePhotoFrame(exId, btnEl, ev) {
+    if (ev) ev.stopPropagation();
+    const img = document.getElementById('photo-img-' + exId);
+    const ex = exerciseCatalog[exId];
+    if (!img || !ex || !ex.photos) return;
+    const nextIdx = img.dataset.frame === '0' ? 1 : 0;
+    img.dataset.frame = String(nextIdx);
+    img.src = IMG_BASE + ex.photos[nextIdx];
+    btnEl.textContent = nextIdx === 0 ? 'Aşama 1/2 ↻' : 'Aşama 2/2 ↻';
+  }
+
+  // ==================== DİYET & TARİF VERİTABANI ====================
+  const menuVariants = [
+    {
+      name: "Klasik Güçlendirilmiş Döngü (Tavuk + Tam Buğday Makarna + Probiyotik Salata)",
+      meals: [
+        {
+          title: "1. Tavuk Göğsü Alternatifi: Zerdeçallı & Yoğurt Marineli Tavuk Sote",
+          tag: "Ana Protein",
+          gutTag: "Anti-enflamatuar",
+          desc: "Kuru haşlama tavuk yerine hem lokum gibi pişen hem mideyi yormayan versiyon.",
+          steps: [
+            "Tavuk göğsünü kuşbaşı doğra; 1 yemek kaşığı yoğurt, yarım çay kaşığı zerdeçal, karabiber ve kekikle 15 dk beklet.",
+            "Yapışmaz tavayı iyice ısıt, tavukları yüksek ateşte mühürle, suyunu salıp çekince altını kıs.",
+            "En son 1 tatlı kaşığı zeytinyağı gezdirip ocaktan al."
+          ],
+          baseItems: [
+            { name: "Tavuk Göğsü (Çiğ)", dailyGram: 350, unit: "g" },
+            { name: "Süzme veya Ev Yoğurdu", dailyGram: 150, unit: "g" }
+          ]
+        },
+        {
+          title: "2. Makarna Alternatifi: Soğutulmuş Tam Buğday Makarna / Karabuğday (Greçka)",
+          tag: "Kompleks Karbonhidrat",
+          gutTag: "Dirençli Nişasta",
+          desc: "Kan şekerini zıplatmayan, bağırsak florasını besleyen karbonhidrat tabanı.",
+          steps: [
+            "Makarnayı diri (al dente) haşla, süzüp soğuk sudan geçir veya dolapta soğutup tüket.",
+            "Haftanın 2-3 günü makarna yerine karabuğday veya bulgur kullanarak lif çeşitliliği sağla.",
+            "Üzerine haşlama suyundan 2 kaşık ayırıp tereyağı/zeytinyağı ve nane ile bağla."
+          ],
+          baseItems: [
+            { name: "Tam Buğday Makarna / Bulgur", dailyGram: 220, unit: "g" },
+            { name: "Yulaf Ezmesi (Kahvaltı/Ara öğün)", dailyGram: 80, unit: "g" }
+          ]
+        },
+        {
+          title: "3. Salata Alternatifi: Sirkeli Roka, Mor Lahana & Haşlanmış Mercimek Salatası",
+          tag: "Mikro Besin & Lif",
+          gutTag: "Prebiyotik Bomba",
+          desc: "Sadece marul-domates yerine bağırsak bakterilerini coşturan ucuz ve dayanıklı yeşillikler.",
+          steps: [
+            "İnce kıyılmış mor lahanayı biraz tuz ve 1 tatlı kaşığı elma sirkesiyle ov.",
+            "Üzerine roka, maydanoz ve haşlanmış 2-3 yemek kaşığı yeşil mercimek veya nohut ekle.",
+            "1 yemek kaşığı sızma zeytinyağı ve yarım limon sık."
+          ],
+          baseItems: [
+            { name: "Mor Lahana & Roka / Yeşillik", dailyGram: 200, unit: "g" },
+            { name: "Yeşil Mercimek veya Nohut (Kuru)", dailyGram: 50, unit: "g" },
+            { name: "Sızma Zeytinyağı", dailyGram: 25, unit: "ml" },
+            { name: "Kefir (Sade)", dailyGram: 200, unit: "ml" },
+            { name: "Yumurta (Sabah)", dailyGram: 3, unit: "adet" }
+          ]
+        }
+      ]
+    },
+    {
+      name: "Ekonomik & Hızlı Bütçe Döngüsü (Kıymalı/Ton Balıklı & Patates/Pirinç)",
+      meals: [
+        {
+          title: "1. Protein Alternatifi: Yumurtalı Tavuk Kıyma / Zeytinyağlı Ton Balığı",
+          tag: "Hızlı Protein",
+          gutTag: "Kolay Sindirim",
+          desc: "Tavuk göğsünden sıkıldığın günlerde 8 dakikada hazır yüksek protein.",
+          steps: [
+            "Tavuk kıymayı soğan ve sarımsakla kavur, içine 1 yumurta kırarak protein yoğunluğunu artır.",
+            "Veya haftada 2 gün süzülmüş ton balığını bol yeşillik ve haşlanmış patatesle birleştir."
+          ],
+          baseItems: [
+            { name: "Tavuk Göğüs / Kıyma", dailyGram: 320, unit: "g" },
+            { name: "Yumurta", dailyGram: 4, unit: "adet" }
+          ]
+        },
+        {
+          title: "2. Karbonhidrat Alternatifi: Fırın/Haşlama Patates & Basmati Pirinç",
+          tag: "Temiz Enerji",
+          gutTag: "Potasyum & Dirençli Nişasta",
+          desc: "Patates tokluk indeksi en yüksek besindir; haşlanıp soğuduğunda bağırsak dostudur.",
+          steps: [
+            "Patatesleri kabuklarıyla yıkayıp dörde böl, az zeytinyağı ve kekikle pişir.",
+            "Yanına 1 kase haşlanmış basmati pirinç ile glikojen depolarını doldur."
+          ],
+          baseItems: [
+            { name: "Patates & Basmati Pirinç", dailyGram: 300, unit: "g" },
+            { name: "Yulaf Ezmesi", dailyGram: 70, unit: "g" }
+          ]
+        },
+        {
+          title: "3. Salata & Bağırsak Koruyucu: Cacık + Havuç Tarator (Az Yağlı)",
+          tag: "Probiyotik",
+          gutTag: "Mide Rahatlatıcı",
+          desc: "Salata doğramaya üşendiğin günlerde 2 dakikada hazırlanan en verimli eşlikçi.",
+          steps: [
+            "Salatalığı rendeleyip yoğurt, sarımsak, kuru nane ve 1 tatlı kaşığı zeytinyağı ile karıştır.",
+            "Yanına rendelenmiş havuç ekleyerek beta-karoten ve lif alımını tamamla."
+          ],
+          baseItems: [
+            { name: "Ev Yoğurdu / Kefir", dailyGram: 300, unit: "g" },
+            { name: "Salatalık & Havuç", dailyGram: 250, unit: "g" },
+            { name: "Sızma Zeytinyağı", dailyGram: 25, unit: "ml" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  function recalcDiet() {
+    const h = parseFloat(document.getElementById('user-height').value) || 182;
+    const w = parseFloat(document.getElementById('user-weight').value) || 81;
+    const age = parseFloat(document.getElementById('user-age').value) || 24;
+    const goal = document.getElementById('user-goal').value;
+    const days = parseInt(document.getElementById('market-days').value) || 7;
+
+    const bmr = (10 * w) + (6.25 * h) - (5 * age) + 5;
+    let tdee = Math.round(bmr * 1.45);
+    if (goal === 'cut') tdee -= 450;
+    else if (goal === 'recomp') tdee -= 200;
+    else if (goal === 'bulk') tdee += 250;
+
+    const protein = Math.round(w * 2.0);
+    const fat = Math.round(w * 0.9);
+    const carbs = Math.max(80, Math.round((tdee - (protein * 4 + fat * 9)) / 4));
+
+    document.getElementById('res-kcal').textContent = tdee;
+    document.getElementById('res-prot').textContent = protein + 'g';
+    document.getElementById('res-carb').textContent = carbs + 'g';
+    document.getElementById('res-fat').textContent = fat + 'g';
+
+    const scaleFactor = (w / 81) * (goal === 'cut' ? 0.9 : goal === 'bulk' ? 1.12 : 1.0);
+    renderRecipesAndMarket(scaleFactor, days);
+  }
+
+  function cycleMenuVariant() {
+    menuVariantIndex = (menuVariantIndex + 1) % menuVariants.length;
+    recalcDiet();
+  }
+
+  function renderRecipesAndMarket(scaleFactor, days) {
+    const variant = menuVariants[menuVariantIndex];
+    const recipesEl = document.getElementById('recipes-container');
+    const marketEl = document.getElementById('market-list-container');
+
+    recipesEl.innerHTML = `<div style="font-size:0.85rem; color:var(--accent-diet); font-weight:600; margin-bottom:12px;">Aktif Menü: ${variant.name}</div>`;
+    const aggregatedMarket = {};
+
+    variant.meals.forEach(meal => {
+      const stepsHtml = meal.steps.map(s => `<li>${s}</li>`).join('');
+      recipesEl.innerHTML += `
+        <div class="recipe-item">
+          <div class="recipe-header">
+            <strong style="font-size:0.95rem;">${meal.title}</strong>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              <span class="badge">${meal.tag}</span>
+              <span class="badge badge-gut">${meal.gutTag}</span>
+            </div>
+          </div>
+          <p style="font-size:0.83rem; color:var(--text-muted);">${meal.desc}</p>
+          <ol class="recipe-steps">${stepsHtml}</ol>
+        </div>
+      `;
+
+      meal.baseItems.forEach(item => {
+        const key = item.name;
+        if (!aggregatedMarket[key]) aggregatedMarket[key] = { total: 0, unit: item.unit };
+        const scaledDaily = item.unit === 'adet'
+          ? Math.round(item.dailyGram * scaleFactor)
+          : Math.round((item.dailyGram * scaleFactor) / 5) * 5;
+        aggregatedMarket[key].total += scaledDaily * days;
+      });
+    });
+
+    marketEl.innerHTML = '';
+    Object.entries(aggregatedMarket).forEach(([name, data]) => {
+      let displayAmount = `${data.total} ${data.unit}`;
+      if (data.unit === 'g' && data.total >= 1000) displayAmount = `${(data.total / 1000).toFixed(2).replace(/\.00$/, '')} kg (${data.total} g)`;
+      else if (data.unit === 'ml' && data.total >= 1000) displayAmount = `${(data.total / 1000).toFixed(2).replace(/\.00$/, '')} L (${data.total} ml)`;
+
+      const div = document.createElement('div');
+      div.className = 'market-item';
+      div.onclick = () => div.classList.toggle('checked');
+      div.innerHTML = `<span>⬜ ${name}</span><span class="market-gram">${displayAmount}</span>`;
+      marketEl.appendChild(div);
+    });
+  }
+
+  function copyMarketList() {
+    const items = document.querySelectorAll('#market-list-container .market-item');
+    const days = document.getElementById('market-days').value;
+    let text = `🛒 ${days} Günlük Diyet Market Listesi:\n`;
+    items.forEach(el => {
+      const spans = el.querySelectorAll('span');
+      text += `- ${spans[0].textContent.replace('⬜ ', '')}: ${spans[1].textContent}\n`;
+    });
+    navigator.clipboard.writeText(text).then(() => alert('Gramajlı market listesi panoya kopyalandı!'));
+  }
+
+  // ==================== 07 KARAKTERİ + GERÇEK FOTOĞRAF KATALOĞU ====================
+  const PAL = {
+    ink: '#1a1414', skin: '#f1bfa0', skinShade: '#d89a76',
+    jerseyRed: '#d63638', jerseyRedDark: '#a62224',
+    navy: '#1e2d4d', navyDark: '#121c33', gold: '#f2b84b',
+    headband: '#e87a30', hair: '#4a3228', hairDark: '#2f1e17',
+    tights: '#2a2e36', sock: '#f3f4f6'
+  };
+
+  const exerciseCatalog = {
+    pushup: {
+      id: "pushup", name: "Nizami Şınav (Push-Up)", muscle: "Göğüs & Arka Kol",
+      photos: ["Pushups/0.jpg", "Pushups/1.jpg"],
+      sets: "4 Set x 12-15 Tekrar",
+      cue: "Dirsekleri vücuda 45° açıyla tut, belini çukurlaştırma, göğsün yere 2 cm kala it."
+    },
+    diamondPushup: {
+      id: "diamondPushup", name: "Elmas / Dar Şınav (Arka Kol & İç Göğüs)", muscle: "Triceps & İç Göğüs",
+      photos: ["Push-Ups_-_Close_Triceps_Position/0.jpg", "Push-Ups_-_Close_Triceps_Position/1.jpg"],
+      sets: "3 Set x 8-12 Tekrar",
+      cue: "Ellerini göğüs altında birbirine yaklaştır, yavaş inip patlayıcı kalk."
+    },
+    situp: {
+      id: "situp", name: "Mekik & Crunch (Karın Kası)", muscle: "Üst & Alt Karın",
+      photos: ["Crunches/0.jpg", "Crunches/1.jpg"],
+      sets: "4 Set x 15-20 Tekrar",
+      cue: "Boynunu ellerinle çekme, kaburgalarını kalçana doğru sıkıştırarak nefes ver."
+    },
+    plank: {
+      id: "plank", name: "Hollow Plank (Derin Karın & Bel)", muscle: "Core & Bel",
+      photos: ["Plank/0.jpg", "Plank/1.jpg"],
+      sets: "3 Set x 45-60 Saniye",
+      cue: "Kalçayı sık, karnını içeri çek, dirseklerinle yeri geriye doğru itiyormuş gibi kas."
+    },
+    squat: {
+      id: "squat", name: "Vücut Ağırlığı Squat (Tempo Çöküş)", muscle: "Ön Bacak & Kalça",
+      photos: ["Bodyweight_Squat/0.jpg", "Bodyweight_Squat/1.jpg"],
+      sets: "4 Set x 15-20 Tekrar",
+      cue: "Topuklar yerden kalkmadan kalçayı geriye vererek paralel altına in, 1 sn bekle ve kalk."
+    },
+    hamstringStretch: {
+      id: "hamstringStretch", name: "Öne Katlanma & Arka Bacak Esnetme", muscle: "Hamstring & Bel",
+      photos: ["Standing_Toe_Touches/0.jpg", "Standing_Toe_Touches/1.jpg"],
+      sets: "3 Set x 30 Saniye Tutuş",
+      cue: "Dizlerini kilitlemeden sırtını düz tutarak kalçadan öne eğil, her nefeste 1 cm daha uzan."
+    },
+    hipFlexor: {
+      id: "hipFlexor", name: "Derin Hamle Kalça Açıcı (Lunge Stretch)", muscle: "Ön Kalça & Kasık",
+      photos: ["Kneeling_Hip_Flexor/0.jpg", "Kneeling_Hip_Flexor/1.jpg"],
+      sets: "Her Bacak 2 Set x 40 Saniye",
+      cue: "Masa başında kısalan ön kalça kasını açar; belini bükmeden kalçanı öne bastır."
+    },
+    thoracicTwist: {
+      id: "thoracicTwist", name: "Kedi-İnek Omurga Mobilitesi (Cat-Cow)", muscle: "Omurga & Sırt",
+      photos: ["Cat_Stretch/0.jpg", "Cat_Stretch/1.jpg"],
+      sets: "3 Set x 10 Yavaş Tekrar",
+      cue: "Nefes verirken sırtını kedi gibi kubbeleştir, nefes alırken göğsünü açıp karşıya bak."
+    },
+    barbellRow: {
+      id: "barbellRow", name: "Barbell Bent-Over Row (Sırt Kalınlığı)", muscle: "Kanat & Orta Sırt",
+      photos: ["Bent_Over_Barbell_Row/0.jpg", "Bent_Over_Barbell_Row/1.jpg"],
+      sets: "4 Set x 8-12 Tekrar",
+      cue: "Gövdeyi 45° öne eğ, sırtın düz kalsın, barı göbek deliğine doğru çekip kürek kemiklerini sık."
+    },
+    bicepCurl: {
+      id: "bicepCurl", name: "Dambıl Curl (Ön Kol)", muscle: "Biceps",
+      photos: ["Dumbbell_Bicep_Curl/0.jpg", "Dumbbell_Bicep_Curl/1.jpg"],
+      sets: "4 Set x 10-12 Tekrar",
+      cue: "Dirseklerini vücudunun yanında sabitle, belden ivme almadan ağırlığı kontrollü kaldır."
+    }
+  };
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function lerp3(a, b, t) { return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]; }
+
+  function project3D(pt, camYaw, camPitch, camDist, W, H, yOffset) {
+    const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+    const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+    const x1 = pt[0] * cy - pt[2] * sy;
+    const z1 = pt[0] * sy + pt[2] * cy;
+    const y1 = pt[1];
+    const y2 = y1 * cp - z1 * sp;
+    const z2 = y1 * sp + z1 * cp;
+    const fov = 265;
+    const depth = camDist + z2;
+    const scale = fov / Math.max(0.5, depth);
+    return { x: W * 0.5 + x1 * scale, y: H * yOffset - y2 * scale, z: depth, s: scale };
+  }
+
+  function drawCelLimb(ctx, p1, p2, r1, r2, fillCol, shadeCol, extraType) {
+    const dx = p2.x - p1.x, dy = p2.y - p1.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 0.5) return;
+    const nx = -dy / len, ny = dx / len;
+    const ang = Math.atan2(dy, dx);
+    const midX = (p1.x + p2.x) * 0.5, midY = (p1.y + p2.y) * 0.5;
+    const rAvg = (r1 + r2) * 0.5;
+    const grad = ctx.createLinearGradient(midX - nx * rAvg, midY - ny * rAvg, midX + nx * rAvg, midY + ny * rAvg);
+    grad.addColorStop(0, fillCol); grad.addColorStop(0.58, fillCol);
+    grad.addColorStop(0.62, shadeCol); grad.addColorStop(1, shadeCol);
+
+    ctx.beginPath();
+    ctx.moveTo(p1.x + nx * r1, p1.y + ny * r1);
+    ctx.lineTo(p2.x + nx * r2, p2.y + ny * r2);
+    ctx.arc(p2.x, p2.y, r2, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    ctx.lineTo(p1.x - nx * r1, p1.y - ny * r1);
+    ctx.arc(p1.x, p1.y, r1, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    ctx.closePath();
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.lineWidth = 1.5; ctx.strokeStyle = PAL.ink; ctx.stroke();
+
+    if (extraType === 'forearm') {
+      const bx = lerp(p1.x, p2.x, 0.72), by = lerp(p1.y, p2.y, 0.72);
+      ctx.save(); ctx.translate(bx, by); ctx.rotate(ang);
+      ctx.fillStyle = PAL.jerseyRed; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.1;
+      ctx.fillRect(-3, -r2 * 1.1, 6, r2 * 2.2); ctx.strokeRect(-3, -r2 * 1.1, 6, r2 * 2.2);
+      ctx.restore();
+    }
+    if (extraType === 'thigh') {
+      const mx = lerp(p1.x, p2.x, 0.58), my = lerp(p1.y, p2.y, 0.58);
+      drawCelSubBand(ctx, p1, { x: mx, y: my }, r1 * 1.12, lerp(r1, r2, 0.58) * 1.08, PAL.navy);
+      const tx = lerp(p1.x, p2.x, 0.74), ty = lerp(p1.y, p2.y, 0.74);
+      drawCelSubBand(ctx, { x: mx, y: my }, { x: tx, y: ty }, lerp(r1, r2, 0.58) * 0.98, lerp(r1, r2, 0.74) * 0.96, PAL.tights);
+    }
+    if (extraType === 'calf') {
+      const sx = lerp(p1.x, p2.x, 0.62), sy = lerp(p1.y, p2.y, 0.62);
+      drawCelSubBand(ctx, { x: sx, y: sy }, p2, lerp(r1, r2, 0.62) * 1.02, r2 * 1.05, PAL.sock);
+      ctx.save(); ctx.translate(p2.x, p2.y);
+      ctx.fillStyle = PAL.jerseyRed; ctx.strokeStyle = PAL.ink; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.ellipse(2.5, 2, r2 * 1.6, r2 * 0.9, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  function drawCelSubBand(ctx, a, b, r1, r2, col) {
+    const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy);
+    if (len < 0.5) return;
+    const nx = -dy / len, ny = dx / len;
+    ctx.beginPath();
+    ctx.moveTo(a.x + nx * r1, a.y + ny * r1); ctx.lineTo(b.x + nx * r2, b.y + ny * r2);
+    ctx.lineTo(b.x - nx * r2, b.y - ny * r2); ctx.lineTo(a.x - nx * r1, a.y - ny * r1);
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    ctx.lineWidth = 1.3; ctx.strokeStyle = PAL.ink; ctx.stroke();
+  }
+
+  function drawJerseyTorso(ctx, pPelvis, pChest, rPelvis, rChest) {
+    const dx = pChest.x - pPelvis.x, dy = pChest.y - pPelvis.y, len = Math.hypot(dx, dy);
+    if (len < 0.5) return;
+    const nx = -dy / len, ny = dx / len, ang = Math.atan2(dy, dx);
+    ctx.beginPath();
+    ctx.moveTo(pPelvis.x + nx * rPelvis, pPelvis.y + ny * rPelvis);
+    ctx.lineTo(pChest.x + nx * rChest, pChest.y + ny * rChest);
+    ctx.arc(pChest.x, pChest.y, rChest, Math.atan2(ny, nx), Math.atan2(-ny, -nx), false);
+    ctx.lineTo(pPelvis.x - nx * rPelvis, pPelvis.y - ny * rPelvis);
+    ctx.arc(pPelvis.x, pPelvis.y, rPelvis, Math.atan2(-ny, -nx), Math.atan2(ny, nx), false);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(pPelvis.x - nx * rChest, pPelvis.y - ny * rChest, pPelvis.x + nx * rChest, pPelvis.y + ny * rChest);
+    grad.addColorStop(0, PAL.navy); grad.addColorStop(0.22, PAL.jerseyRed);
+    grad.addColorStop(0.75, PAL.jerseyRed); grad.addColorStop(1, PAL.navyDark);
+    ctx.fillStyle = grad; ctx.fill();
+    ctx.lineWidth = 1.6; ctx.strokeStyle = PAL.ink; ctx.stroke();
+
+    ctx.save();
+    ctx.translate(lerp(pPelvis.x, pChest.x, 0.55), lerp(pPelvis.y, pChest.y, 0.55));
+    ctx.rotate(ang + Math.PI / 2);
+    ctx.font = `900 ${Math.max(8, Math.round(rChest * 0.9))}px sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 2.2; ctx.strokeStyle = PAL.ink; ctx.strokeText('07', 0, 0);
+    ctx.fillStyle = PAL.gold; ctx.fillText('07', 0, 0);
+    ctx.restore();
+  }
+
+  function drawAnimeHead(ctx, p, r) {
+    ctx.save(); ctx.translate(p.x, p.y);
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fillStyle = PAL.skin; ctx.fill(); ctx.lineWidth = 1.6; ctx.strokeStyle = PAL.ink; ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(0, -r * 0.12, r * 1.03, Math.PI * 1.08, Math.PI * 1.92);
+    ctx.lineTo(r * 0.96, -r * 0.15);
+    ctx.quadraticCurveTo(0, -r * 0.42, -r * 0.96, -r * 0.15);
+    ctx.closePath(); ctx.fillStyle = PAL.headband; ctx.fill(); ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(-r * 0.95, -r * 0.25); ctx.lineTo(-r * 1.15, -r * 0.72);
+    ctx.lineTo(-r * 0.55, -r * 0.65); ctx.lineTo(-r * 0.45, -r * 1.25);
+    ctx.lineTo(0, -r * 0.85); ctx.lineTo(r * 0.35, -r * 1.28);
+    ctx.lineTo(r * 0.65, -r * 0.72); ctx.lineTo(r * 1.12, -r * 0.75);
+    ctx.lineTo(r * 0.95, -r * 0.22); ctx.quadraticCurveTo(0, -r * 0.55, -r * 0.95, -r * 0.25);
+    ctx.closePath(); ctx.fillStyle = PAL.hair; ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = PAL.ink;
+    ctx.beginPath();
+    ctx.ellipse(r * 0.12, r * 0.12, r * 0.12, r * 0.15, 0, 0, Math.PI * 2);
+    ctx.ellipse(r * 0.56, r * 0.10, r * 0.11, r * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function get3DPose(id, t) {
+    let p = {
+      pelvis: [0, 0.92, 0], chest: [0, 1.38, 0], head: [0, 1.62, 0],
+      shL: [0, 1.38, 0.20], shR: [0, 1.38, -0.20],
+      elL: [0, 1.10, 0.24], elR: [0, 1.10, -0.24],
+      haL: [0, 0.84, 0.22], haR: [0, 0.84, -0.22],
+      hiL: [0, 0.90, 0.11], hiR: [0, 0.90, -0.11],
+      knL: [0, 0.48, 0.12], knR: [0, 0.48, -0.12],
+      foL: [0, 0.05, 0.12], foR: [0, 0.05, -0.12], prop: null
+    };
+
+    if (id === 'pushup' || id === 'diamondPushup') {
+      const zHand = id === 'diamondPushup' ? 0.07 : 0.28, zElbow = id === 'diamondPushup' ? 0.18 : 0.40;
+      const yChest = lerp(0.56, 0.20, t), yPelvis = lerp(0.36, 0.18, t), yHead = lerp(0.66, 0.28, t);
+      p = {
+        pelvis: [-0.22, yPelvis, 0], chest: [0.36, yChest, 0], head: [0.58, yHead, 0],
+        shL: [0.34, yChest, 0.18], shR: [0.34, yChest, -0.18],
+        elL: [lerp(0.32, 0.18, t), lerp(0.30, 0.28, t), lerp(0.24, zElbow, t)],
+        elR: [lerp(0.32, 0.18, t), lerp(0.30, 0.28, t), lerp(-0.24, -zElbow, t)],
+        haL: [0.38, 0.04, zHand], haR: [0.38, 0.04, -zHand],
+        hiL: [-0.22, yPelvis, 0.10], hiR: [-0.22, yPelvis, -0.10],
+        knL: [-0.58, lerp(0.20, 0.12, t), 0.11], knR: [-0.58, lerp(0.20, 0.12, t), -0.11],
+        foL: [-0.94, 0.05, 0.11], foR: [-0.94, 0.05, -0.11], prop: null
+      };
+    } else if (id === 'situp') {
+      const angle = lerp(0.08, 1.15, t);
+      const cx = -0.15 - Math.cos(angle) * 0.54, cy = 0.10 + Math.sin(angle) * 0.54;
+      const hx = -0.15 - Math.cos(angle) * 0.76, hy = 0.12 + Math.sin(angle) * 0.76;
+      p = {
+        pelvis: [-0.15, 0.10, 0], chest: [cx, cy, 0], head: [hx, hy, 0],
+        shL: [cx, cy, 0.18], shR: [cx, cy, -0.18],
+        elL: [cx + 0.16, cy + 0.14, 0.26], elR: [cx + 0.16, cy + 0.14, -0.26],
+        haL: [hx + 0.05, hy + 0.04, 0.14], haR: [hx + 0.05, hy + 0.04, -0.14],
+        hiL: [-0.15, 0.10, 0.11], hiR: [-0.15, 0.10, -0.11],
+        knL: [0.24, 0.42, 0.14], knR: [0.24, 0.42, -0.14],
+        foL: [0.56, 0.05, 0.14], foR: [0.56, 0.05, -0.14], prop: null
+      };
+    } else if (id === 'plank') {
+      const breath = t * 0.03;
+      p = {
+        pelvis: [-0.20, 0.34 + breath, 0], chest: [0.36, 0.38 + breath, 0], head: [0.58, 0.42 + breath, 0],
+        shL: [0.34, 0.38 + breath, 0.18], shR: [0.34, 0.38 + breath, -0.18],
+        elL: [0.34, 0.06, 0.18], elR: [0.34, 0.06, -0.18],
+        haL: [0.58, 0.05, 0.12], haR: [0.58, 0.05, -0.12],
+        hiL: [-0.20, 0.34 + breath, 0.10], hiR: [-0.20, 0.34 + breath, -0.10],
+        knL: [-0.56, 0.20, 0.10], knR: [-0.56, 0.20, -0.10],
+        foL: [-0.92, 0.05, 0.10], foR: [-0.92, 0.05, -0.10], prop: null
+      };
+    } else if (id === 'squat') {
+      const pel = lerp3([0, 0.90, 0], [-0.26, 0.46, 0], t);
+      const ch = lerp3([0, 1.38, 0], [0.06, 0.88, 0], t);
+      const hd = lerp3([0, 1.62, 0], [0.16, 1.10, 0], t);
+      p = {
+        pelvis: pel, chest: ch, head: hd,
+        shL: [ch[0], ch[1], 0.19], shR: [ch[0], ch[1], -0.19],
+        elL: lerp3([0.02, 1.10, 0.23], [0.32, 0.86, 0.20], t),
+        elR: lerp3([0.02, 1.10, -0.23], [0.32, 0.86, -0.20], t),
+        haL: lerp3([0.04, 0.84, 0.22], [0.58, 0.88, 0.16], t),
+        haR: lerp3([0.04, 0.84, -0.22], [0.58, 0.88, -0.16], t),
+        hiL: [pel[0], pel[1], 0.12], hiR: [pel[0], pel[1], -0.12],
+        knL: [lerp(0.02, 0.24, t), lerp(0.48, 0.44, t), 0.16],
+        knR: [lerp(0.02, 0.24, t), lerp(0.48, 0.44, t), -0.16],
+        foL: [0, 0.05, 0.16], foR: [0, 0.05, -0.16], prop: null
+      };
+    } else if (id === 'hamstringStretch') {
+      const ch = lerp3([0, 1.38, 0], [0.40, 0.96, 0], t);
+      const hd = lerp3([0, 1.62, 0], [0.58, 0.86, 0], t);
+      p = {
+        pelvis: [-0.06, 0.92, 0], chest: ch, head: hd,
+        shL: [ch[0], ch[1], 0.18], shR: [ch[0], ch[1], -0.18],
+        elL: lerp3([0.05, 1.10, 0.20], [0.34, 0.62, 0.18], t),
+        elR: lerp3([0.05, 1.10, -0.20], [0.34, 0.62, -0.18], t),
+        haL: lerp3([0.08, 0.84, 0.18], [0.18, 0.24, 0.14], t),
+        haR: lerp3([0.08, 0.84, -0.18], [0.18, 0.24, -0.14], t),
+        hiL: [-0.06, 0.92, 0.11], hiR: [-0.06, 0.92, -0.11],
+        knL: [-0.02, 0.48, 0.11], knR: [-0.02, 0.48, -0.11],
+        foL: [0, 0.05, 0.11], foR: [0, 0.05, -0.11], prop: null
+      };
+    } else if (id === 'hipFlexor') {
+      const shift = lerp(0, 0.22, t);
+      const pel = [-0.05 + shift, 0.56 - shift * 0.25, 0];
+      const ch = [-0.05 + shift, 1.04 - shift * 0.25, 0];
+      const hd = [-0.05 + shift, 1.28 - shift * 0.25, 0];
+      p = {
+        pelvis: pel, chest: ch, head: hd,
+        shL: [ch[0], ch[1], 0.18], shR: [ch[0], ch[1], -0.18],
+        elL: [pel[0] + 0.04, pel[1] + 0.20, 0.24], elR: [pel[0] + 0.04, pel[1] + 0.20, -0.24],
+        haL: [pel[0] + 0.06, pel[1] + 0.04, 0.16], haR: [pel[0] + 0.06, pel[1] + 0.04, -0.16],
+        hiL: [pel[0], pel[1], 0.11], hiR: [pel[0], pel[1], -0.11],
+        knL: [-0.30, 0.07, 0.11], knR: [0.36 + shift * 0.5, 0.46, -0.12],
+        foL: [-0.68, 0.07, 0.11], foR: [0.46, 0.05, -0.12], prop: null
+      };
+    } else if (id === 'thoracicTwist') {
+      const arch = lerp(0.14, -0.12, t);
+      p = {
+        pelvis: [-0.32, 0.54, 0], chest: [0.30, 0.56 + arch, 0], head: [0.54, 0.52 - arch * 1.2, 0],
+        shL: [0.30, 0.56 + arch, 0.18], shR: [0.30, 0.56 + arch, -0.18],
+        elL: [0.32, 0.30, 0.18], elR: [0.32, 0.30, -0.18],
+        haL: [0.32, 0.05, 0.18], haR: [0.32, 0.05, -0.18],
+        hiL: [-0.32, 0.54, 0.12], hiR: [-0.32, 0.54, -0.12],
+        knL: [-0.32, 0.07, 0.12], knR: [-0.32, 0.07, -0.12],
+        foL: [-0.66, 0.07, 0.12], foR: [-0.66, 0.07, -0.12], prop: null
+      };
+    } else if (id === 'barbellRow') {
+      const pel = [-0.20, 0.84, 0], ch = [0.26, 1.12, 0], hd = [0.46, 1.24, 0];
+      const haY = lerp(0.46, 0.80, t), haX = lerp(0.32, 0.18, t);
+      const elX = lerp(0.28, 0.04, t), elY = lerp(0.78, 1.08, t);
+      p = {
+        pelvis: pel, chest: ch, head: hd,
+        shL: [ch[0], ch[1], 0.19], shR: [ch[0], ch[1], -0.19],
+        elL: [elX, elY, 0.26], elR: [elX, elY, -0.26],
+        haL: [haX, haY, 0.24], haR: [haX, haY, -0.24],
+        hiL: [pel[0], pel[1], 0.12], hiR: [pel[0], pel[1], -0.12],
+        knL: [0.02, 0.46, 0.13], knR: [0.02, 0.46, -0.13],
+        foL: [-0.04, 0.05, 0.13], foR: [-0.04, 0.05, -0.13],
+        prop: { type: 'barbell', left: [haX, haY, 0.44], right: [haX, haY, -0.44] }
+      };
+    } else if (id === 'bicepCurl') {
+      const ha = lerp3([0.04, 0.82, 0.24], [0.22, 1.32, 0.22], t);
+      const haR = lerp3([0.04, 0.82, -0.24], [0.22, 1.32, -0.22], t);
+      p.haL = ha; p.haR = haR;
+      p.elL = [0.04, 1.08, 0.24]; p.elR = [0.04, 1.08, -0.24];
+      p.prop = { type: 'dumbbells', left: ha, right: haR };
+    }
+    return p;
+  }
+
+  function render07Character3D(ctx, ex, timeSec) {
+    const W = 220, H = 156;
+    ctx.clearRect(0, 0, W, H);
+    const camYaw = 0.56 + Math.sin(timeSec * 0.45) * 0.14;
+    const camPitch = 0.26, camDist = 3.15;
+    const yOff = (['pushup', 'diamondPushup', 'situp', 'plank', 'thoracicTwist'].includes(ex.id)) ? 0.78 : 0.87;
+    const proj = (pt) => project3D(pt, camYaw, camPitch, camDist, W, H, yOff);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)'; ctx.lineWidth = 1;
+    for (let g = -1.2; g <= 1.21; g += 0.4) {
+      const a = proj([g, 0, -1.0]), b = proj([g, 0, 1.0]);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      const c = proj([-1.2, 0, g]), d = proj([1.2, 0, g]);
+      ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
+    }
+
+    const t = 0.5 - 0.5 * Math.cos(timeSec * 2.5);
+    const pose = get3DPose(ex.id, t);
+
+    const shPel = proj([pose.pelvis[0], 0.01, pose.pelvis[2]]);
+    const shCh = proj([pose.chest[0], 0.01, pose.chest[2]]);
+    ctx.beginPath();
+    ctx.ellipse((shPel.x + shCh.x) * 0.5, (shPel.y + shCh.y) * 0.5, 40, 11, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(0, 0, 0, 0.42)'; ctx.fill();
+
+    const parts = [];
+    const addLimb = (a, b, r1, r2, col, shade, extra) => {
+      const pa = proj(a), pb = proj(b);
+      parts.push({ type: 'limb', pa, pb, r1: r1 * pa.s, r2: r2 * pb.s, col, shade, extra, z: (pa.z + pb.z) * 0.5 });
+    };
+
+    const pPel = proj(pose.pelvis), pCh = proj(pose.chest);
+    parts.push({ type: 'torso', pa: pPel, pb: pCh, r1: 0.115 * pPel.s, r2: 0.145 * pCh.s, z: (pPel.z + pCh.z) * 0.5 });
+    addLimb(pose.hiL, pose.hiR, 0.095, 0.095, PAL.navy, PAL.navyDark, null);
+    addLimb(pose.shL, pose.elL, 0.056, 0.048, PAL.skin, PAL.skinShade, null);
+    addLimb(pose.elL, pose.haL, 0.046, 0.036, PAL.skin, PAL.skinShade, 'forearm');
+    addLimb(pose.shR, pose.elR, 0.056, 0.048, PAL.skin, PAL.skinShade, null);
+    addLimb(pose.elR, pose.haR, 0.046, 0.036, PAL.skin, PAL.skinShade, 'forearm');
+    addLimb(pose.hiL, pose.knL, 0.082, 0.060, PAL.skin, PAL.skinShade, 'thigh');
+    addLimb(pose.knL, pose.foL, 0.056, 0.040, PAL.skin, PAL.skinShade, 'calf');
+    addLimb(pose.hiR, pose.knR, 0.082, 0.060, PAL.skin, PAL.skinShade, 'thigh');
+    addLimb(pose.knR, pose.foR, 0.056, 0.040, PAL.skin, PAL.skinShade, 'calf');
+
+    const pHead = proj(pose.head);
+    parts.push({ type: 'head', p: pHead, r: 0.132 * pHead.s, z: pHead.z - 0.04 });
+
+    if (pose.prop && pose.prop.type === 'barbell') {
+      const pL = proj(pose.prop.left), pR = proj(pose.prop.right);
+      parts.push({ type: 'barbell', pL, pR, z: (pL.z + pR.z) * 0.5 });
+    } else if (pose.prop && pose.prop.type === 'dumbbells') {
+      const pL = proj(pose.prop.left), pR = proj(pose.prop.right);
+      parts.push({ type: 'dumbbell', p: pL, r: 0.075 * pL.s, z: pL.z - 0.05 });
+      parts.push({ type: 'dumbbell', p: pR, r: 0.075 * pR.s, z: pR.z - 0.05 });
+    }
+
+    parts.sort((a, b) => b.z - a.z);
+
+    parts.forEach(item => {
+      if (item.type === 'torso') drawJerseyTorso(ctx, item.pa, item.pb, item.r1, item.r2);
+      else if (item.type === 'limb') drawCelLimb(ctx, item.pa, item.pb, item.r1, item.r2, item.col, item.shade, item.extra);
+      else if (item.type === 'head') drawAnimeHead(ctx, item.p, item.r);
+      else if (item.type === 'barbell') {
+        drawCelLimb(ctx, item.pL, item.pR, 2.5, 2.5, '#cbd5e1', '#64748b', null);
+        [item.pL, item.pR].forEach(pt => {
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, 0.11 * pt.s, 0, Math.PI * 2);
+          ctx.fillStyle = '#334155'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = PAL.ink; ctx.stroke();
+        });
+      } else if (item.type === 'dumbbell') {
+        ctx.beginPath(); ctx.arc(item.p.x, item.p.y, item.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#334155'; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = PAL.ink; ctx.stroke();
+      }
+    });
+  }
+
+  function startAnimationLoop() {
+    function loop(now) {
+      const sec = now * 0.001;
+      if (currentSection === 'sport') {
+        activeCanvases.forEach(item => render07Character3D(item.ctx, item.ex, sec));
+      }
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  // ==================== SPOR PROGRAMI OLUŞTURMA ====================
+  function toggleSportOption(optKey) {
+    selectedSportOptions[optKey] = !selectedSportOptions[optKey];
+    if (!selectedSportOptions.flex && !selectedSportOptions.bodyweight && !selectedSportOptions.equipment) {
+      selectedSportOptions[optKey] = true;
+    }
+
+    ['flex', 'bodyweight', 'equipment'].forEach(k => {
+      const card = document.getElementById('opt-' + k);
+      const check = card.querySelector('.option-check');
+      card.classList.toggle('selected', selectedSportOptions[k]);
+      check.textContent = selectedSportOptions[k] ? '✓' : '';
+    });
+
+    buildWeeklyPlan();
+  }
+
+  function buildWeeklyPlan() {
+    const { flex, bodyweight, equipment } = selectedSportOptions;
+    const directiveText = document.getElementById('coach-directive-text');
+
+    let activeNames = [];
+    if (flex) activeNames.push("Esneklik");
+    if (bodyweight) activeNames.push("Malzemesiz (Şınav/Mekik)");
+    if (equipment) activeNames.push("Bar/Dambıl");
+
+    directiveText.textContent = `Aktif Program: ${activeNames.join(' + ')}. Pazartesi-Çarşamba-Cuma yüklenme, Salı-Perşembe-Cumartesi toparlanma ve mobilite günleri olarak ayarlandı.`;
+
+    const days = [
+      { day: "Pazartesi", focus: "İtiş & Karın + Esneme", list: [] },
+      { day: "Salı", focus: "Derin Esneklik & Mobilite", list: [] },
+      { day: "Çarşamba", focus: "Alt Vücut & Çekirdek (Core)", list: [] },
+      { day: "Perşembe", focus: "Aktif Toparlanma & Esneme", list: [] },
+      { day: "Cuma", focus: "Tam Vücut Dayanıklılık", list: [] },
+      { day: "Cumartesi", focus: "Kalça & Omurga Açma", list: [] },
+      { day: "Pazar", focus: "Tam Dinlenme & Hafif Yürüyüş", list: [] }
+    ];
+
+    days.forEach((d, idx) => {
+      if (idx === 6) { d.list.push(exerciseCatalog.thoracicTwist); return; }
+      if (idx === 1 || idx === 3 || idx === 5) {
+        if (flex) d.list.push(exerciseCatalog.hipFlexor, exerciseCatalog.hamstringStretch, exerciseCatalog.thoracicTwist);
+        else d.list.push(exerciseCatalog.plank, exerciseCatalog.thoracicTwist);
+      } else {
+        if (bodyweight) {
+          if (idx === 0) d.list.push(exerciseCatalog.pushup, exerciseCatalog.diamondPushup, exerciseCatalog.situp);
+          if (idx === 2) d.list.push(exerciseCatalog.squat, exerciseCatalog.plank, exerciseCatalog.situp);
+          if (idx === 4) d.list.push(exerciseCatalog.pushup, exerciseCatalog.squat, exerciseCatalog.situp, exerciseCatalog.plank);
+        }
+        if (equipment) d.list.push(exerciseCatalog.barbellRow, exerciseCatalog.bicepCurl);
+        if (flex) d.list.push(exerciseCatalog.hamstringStretch);
+      }
+    });
+
+    window.currentWeeklyPlan = days;
+    renderDayTabs();
+    renderDayContent(selectedDayIndex);
+  }
+
+  function renderDayTabs() {
+    const tabsEl = document.getElementById('day-tabs');
+    tabsEl.innerHTML = '';
+    window.currentWeeklyPlan.forEach((d, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'day-pill' + (idx === selectedDayIndex ? ' active' : '');
+      btn.textContent = `${d.day} (${d.focus.split('&')[0].trim()})`;
+      btn.onclick = () => {
+        selectedDayIndex = idx;
+        renderDayTabs();
+        renderDayContent(idx);
+      };
+      tabsEl.appendChild(btn);
+    });
+  }
+
+  function renderDayContent(idx) {
+    const dayObj = window.currentWeeklyPlan[idx];
+    const contentEl = document.getElementById('day-workout-content');
+    const customPhotos = getCustomPhotos();
+    activeCanvases = [];
+
+    let html = `
+      <div style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <h3 style="font-size:1.05rem; color:#f2b84b;">${dayObj.day} — ${dayObj.focus}</h3>
+        <span style="font-size:0.8rem; color:var(--text-muted);">Set arası dinlenme: 60-90 sn</span>
+      </div>
+    `;
+
+    if (idx === 6) {
+      html += `<p style="font-size:0.88rem; color:#d4d4d4; margin-bottom:12px;">Bugün kas onarımı ve sinir sistemi dinlenmesi günü. Sadece 10 dk hafif omurga açma yeterli.</p>`;
+    }
+
+    dayObj.list.forEach((ex, i) => {
+      const hasCustom = Boolean(customPhotos[ex.id]);
+      const imgSrc = hasCustom ? customPhotos[ex.id] : (IMG_BASE + ex.photos[0]);
+
+      html += `
+        <div class="exercise-card">
+          <!-- 1. KUTU: 3D ANİMASYON -->
+          <div class="anim-stage">
+            <canvas id="ex-canvas-${i}" width="220" height="156"></canvas>
+            <span class="cam-tag">07 • ANİMASYON</span>
+            <span class="muscle-tag">${ex.muscle}</span>
+          </div>
+
+          <!-- 2. KUTU: GERÇEK FOTOĞRAF -->
+          <div class="photo-stage" onclick="triggerPhotoUpload('${ex.id}', event)" title="Kendi fotoğrafını yüklemek için tıkla">
+            <span class="cam-tag" style="background:rgba(16,185,129,0.9); color:#fff;">FOTOĞRAF</span>
+            <img id="photo-img-${ex.id}" src="${imgSrc}" data-frame="0" alt="${ex.name}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div class="photo-fallback">
+              <div style="font-size:1.4rem; margin-bottom:4px;">🖼️</div>
+              <div>Fotoğraf yüklenemedi.<br><strong>Tıklayıp görsel seç</strong></div>
+            </div>
+            <div class="photo-controls">
+              ${!hasCustom ? `<button class="mini-pill-btn" onclick="togglePhotoFrame('${ex.id}', this, event)">Aşama 1/2 ↻</button>` : '<span></span>'}
+              <button class="mini-pill-btn" onclick="triggerPhotoUpload('${ex.id}', event)">📷 Değiştir</button>
+            </div>
+          </div>
+
+          <!-- 3. KUTU: AÇIKLAMA & SETLER -->
+          <div class="exercise-info">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <strong style="font-size:0.98rem;">${ex.name}</strong>
+              <span style="background:rgba(214,54,56,0.2); color:#fca5a5; padding:3px 9px; border-radius:6px; font-size:0.8rem; font-weight:700;">${ex.sets}</span>
+            </div>
+            <p style="font-size:0.86rem; color:#cccccc;">${ex.cue}</p>
+          </div>
+        </div>
+      `;
+    });
+
+    contentEl.innerHTML = html;
+
+    const dpr = window.devicePixelRatio || 1;
+    dayObj.list.forEach((ex, i) => {
+      const canvas = document.getElementById(`ex-canvas-${i}`);
+      if (canvas) {
+        canvas.width = 220 * dpr;
+        canvas.height = 156 * dpr;
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        activeCanvases.push({ ctx, ex });
+      }
+    });
+  }
+
+  // ==================== SEKME GEÇİŞİ & AI PERSONA ====================
+  function switchSection(sec) {
+    currentSection = sec;
+    document.getElementById('section-diet').classList.toggle('active', sec === 'diet');
+    document.getElementById('section-sport').classList.toggle('active', sec === 'sport');
+    document.getElementById('tab-diet').className = 'nav-btn' + (sec === 'diet' ? ' active-diet' : '');
+    document.getElementById('tab-sport').className = 'nav-btn' + (sec === 'sport' ? ' active-sport' : '');
+    updateAiPersona();
+  }
+
+  // ==================== ORTAK HUB PROFİLİ & GERÇEK GEMINI AI BAĞLANTISI ====================
+  let syncedHubProfile = null;
+  const aiChatHistories = { diet: [], sport: [] };
+  let aiIsThinking = false;
+
+  window.addEventListener('message', (event) => {
+    if (event.data && event.data.type === 'HUB_PROFILE_SYNC' && event.data.profile) {
+      syncedHubProfile = event.data.profile;
+      updateAiHeaderStatus();
+    }
+  });
+  try {
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'REQUEST_HUB_PROFILE' }, '*');
+    }
+  } catch (e) {}
+
+  function getSharedGeminiConfig() {
+    let apiKey = '';
+    let aiModel = 'gemini-3.5-flash-lite';
+    if (syncedHubProfile && syncedHubProfile.apiKey) {
+      apiKey = syncedHubProfile.apiKey.trim();
+      if (syncedHubProfile.aiModel) aiModel = syncedHubProfile.aiModel;
+    }
+    if (!apiKey) {
+      try {
+        const hub = JSON.parse(localStorage.getItem('kisisel_merkez_profile_v1') || 'null');
+        if (hub && hub.apiKey) {
+          apiKey = hub.apiKey.trim();
+          if (hub.aiModel) aiModel = hub.aiModel;
+        }
+      } catch (e) {}
+    }
+    if (!apiKey) {
+      try {
+        const aka = JSON.parse(localStorage.getItem('akademi_odak_state_v1') || 'null');
+        if (aka && aka.user && aka.user.apiKey) apiKey = aka.user.apiKey.trim();
+      } catch (e) {}
+    }
+    if (!aiModel || aiModel === 'gemini-2.5-flash' || aiModel === 'gemini-2.0-flash') aiModel = 'gemini-3.5-flash-lite';
+    return { apiKey, aiModel };
+  }
+
+  function escapeAiHtml(s) {
+    return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  function formatAiText(md) {
+    let html = escapeAiHtml(md)
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\*(.*?)\*/g, '<em>$1</em>')
+      .replace(/^\s*[-*•]\s+(.*)$/gm, '<li>$1</li>')
+      .replace(/\n\n+/g, '<br><br>')
+      .replace(/\n/g, '<br>');
+    html = html.replace(/(<li>[\s\S]*?<\/li>)/g, '<ul>$1</ul>').replace(/<\/ul><br><ul>/g, '');
+    return html;
+  }
+
+  async function callGeminiShared(contents, systemInstruction) {
+    const cfg = getSharedGeminiConfig();
+    if (!cfg.apiKey) {
+      throw new Error('NO_API_KEY');
+    }
+
+    const modelsToTry = [cfg.aiModel || 'gemini-3.5-flash-lite'];
+    if (!modelsToTry.includes('gemini-3.5-flash-lite')) modelsToTry.push('gemini-3.5-flash-lite');
+
+    let lastErr = null;
+    for (const model of modelsToTry) {
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(cfg.apiKey)}`;
+      const payload = {
+        contents,
+        systemInstruction: { parts: [{ text: systemInstruction }] }
+      };
+      const controller = new AbortController();
+      const tId = setTimeout(() => controller.abort(), 35000);
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal
+        });
+        clearTimeout(tId);
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const j = await res.json();
+            if (j.error && j.error.message) detail += ': ' + j.error.message;
+          } catch (_) {}
+          if (res.status === 404 && model !== 'gemini-3.5-flash-lite') {
+            lastErr = new Error(detail);
+            continue;
+          }
+          throw new Error(detail);
+        }
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!reply) throw new Error('Yapay zeka boş yanıt döndürdü.');
+        return reply;
+      } catch (err) {
+        clearTimeout(tId);
+        lastErr = err;
+        if (err.name === 'AbortError') throw new Error('İstek zaman aşımına uğradı (35 sn).');
+      }
+    }
+    throw lastErr || new Error('Gemini API bağlantısı kurulamadı.');
+  }
+
+  function updateAiHeaderStatus() {
+    const sub = document.getElementById('chat-header-sub');
+    if (!sub) return;
+    const { apiKey, aiModel } = getSharedGeminiConfig();
+    const baseText = currentSection === 'diet'
+      ? 'Gemini Şef • Beslenme & Bütçe'
+      : 'Gemini Koç 07 • Antrenman & Form';
+    if (apiKey) {
+      sub.innerHTML = `${baseText} <span class="ai-api-status ok">⚡ ${aiModel}</span>`;
+    } else {
+      sub.innerHTML = `${baseText} <span class="ai-api-status missing" onclick="requestHubProfileModal()">🔑 API Key Gir</span>`;
+    }
+  }
+
+  function requestHubProfileModal() {
+    try {
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: 'OPEN_HUB_PROFILE' }, '*');
+      } else {
+        alert('Ana Merkez (index.html) içindeki sağ üst Ortak Profil menüsünden Gemini API anahtarını girebilirsin.');
+      }
+    } catch (e) {}
+  }
+
+  function renderCurrentChatHistory() {
+    const msgEl = document.getElementById('ai-messages');
+    const hist = aiChatHistories[currentSection] || [];
+    if (hist.length === 0) {
+      if (currentSection === 'diet') {
+        msgEl.innerHTML = `<div class="msg msg-ai">Selam şef! Artık doğrudan <strong>Gemini AI</strong> motoruna bağlıyım. İstediğin öğün sayısını (ör. sabah yulaf + akşam ana öğün), sevmediğin malzemeleri veya evdeki malzemeleri söyle; makrolarına ve bütçene göre anında plan yapayım.</div>`;
+      } else {
+        msgEl.innerHTML = `<div class="msg msg-ai">Hazırsan başlayalım! Artık <strong>Gemini AI</strong> destekli Koç 07 olarak buradayım. Evdeki ekipmanlarını, form sorularını, ağırlık artışını veya esneklik hedeflerini doğrudan sorabilirsin.</div>`;
+      }
+      return;
+    }
+    msgEl.innerHTML = hist.map(m => {
+      if (m.role === 'user') {
+        return `<div class="msg msg-user ${currentSection === 'sport' ? 'sport-msg' : ''}">${escapeAiHtml(m.text)}</div>`;
+      }
+      return `<div class="msg msg-ai">${formatAiText(m.text)}</div>`;
+    }).join('');
+    msgEl.scrollTop = msgEl.scrollHeight;
+  }
+
+  function updateAiPersona() {
+    const fab = document.getElementById('ai-fab-btn');
+    const badge = document.getElementById('ai-role-badge');
+    const svg = document.getElementById('ai-avatar-svg');
+    const title = document.getElementById('chat-header-title');
+    const sub = document.getElementById('chat-header-sub');
+    const icon = document.getElementById('chat-header-icon');
+    const sendBtn = document.getElementById('ai-send-btn');
+    const quickEl = document.getElementById('ai-quick-prompts');
+
+    if (currentSection === 'diet') {
+      fab.classList.remove('sport-mode');
+      badge.textContent = 'ŞEF AI';
+      icon.textContent = '👨‍🍳';
+      title.textContent = 'Şef AI (Gemini Diyet)';
+      sub.style.color = 'var(--accent-diet)';
+      sendBtn.className = 'btn btn-diet';
+
+      svg.innerHTML = `
+        <path d="M18 24C14 24 12 20 14 16C15 13 18 12 21 13C23 9 28 7 32 7C36 7 41 9 43 13C46 12 49 13 50 16C52 20 50 24 46 24H18Z" fill="#FFFFFF"/>
+        <rect x="20" y="22" width="24" height="5" rx="2" fill="#E5E7EB"/>
+        <circle cx="32" cy="38" r="13" fill="#FDE68A"/>
+        <circle cx="27.5" cy="36" r="1.8" fill="#1F2937"/>
+        <circle cx="36.5" cy="36" r="1.8" fill="#1F2937"/>
+        <path d="M27 42C29 44.5 35 44.5 37 42" stroke="#1F2937" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M23 51L32 56L41 51" stroke="#10B981" stroke-width="4" stroke-linecap="round"/>
+      `;
+
+      quickEl.innerHTML = `
+        <button class="quick-chip" onclick="askQuick('Sabah yulaf, akşam ana öğün olacak şekilde 2 öğünlük öğrenci bütçesi planı yap')">2 Öğün Planı</button>
+        <button class="quick-chip" onclick="askQuick('Tavuğu haftalık tek seferde pişirip kurutmadan nasıl saklarım?')">Haftalık Tavuk</button>
+        <button class="quick-chip" onclick="askQuick('Kefir ve roka kullanmadan bağırsak dostu ne yiyebilirim?')">Bağırsak Dostu</button>
+      `;
+    } else {
+      fab.classList.add('sport-mode');
+      badge.textContent = 'KOÇ 07';
+      icon.textContent = '🏀';
+      title.textContent = 'Koç 07 (Gemini Spor)';
+      sub.style.color = '#f2b84b';
+      sendBtn.className = 'btn btn-sport';
+
+      svg.innerHTML = `
+        <path d="M16 26 L12 16 L22 18 L26 8 L33 15 L41 8 L44 18 L53 16 L48 26 Z" fill="#4a3228" stroke="#1a1414" stroke-width="1.8"/>
+        <circle cx="32" cy="36" r="14" fill="#f1bfa0" stroke="#1a1414" stroke-width="1.8"/>
+        <rect x="18" y="23" width="28" height="6" rx="2.5" fill="#e87a30" stroke="#1a1414" stroke-width="1.5"/>
+        <circle cx="27" cy="35" r="2" fill="#1a1414"/>
+        <circle cx="37" cy="35" r="2" fill="#1a1414"/>
+        <path d="M24 31 L30 33 M40 31 L34 33" stroke="#2f1e17" stroke-width="2" stroke-linecap="round"/>
+        <path d="M27 42 Q32 46 37 42" stroke="#1a1414" stroke-width="2" fill="none" stroke-linecap="round"/>
+      `;
+
+      quickEl.innerHTML = `
+        <button class="quick-chip" onclick="askQuick('Bugünkü antrenmanımı analiz et, ağırlık/tekrar artışı nasıl olmalı?')">Bugünkü Planım</button>
+        <button class="quick-chip" onclick="askQuick('Evde barfiks ve ağırlık plakalarıyla karın yağı yakıp kas nasıl kazanırım?')">Evde Recomp</button>
+        <button class="quick-chip" onclick="askQuick('Masa başı çalışmaktan oluşan bel ve omuz tutulması için 5 dk rutin yaz')">Mobilite Rutini</button>
+      `;
+    }
+    updateAiHeaderStatus();
+    renderCurrentChatHistory();
+  }
+
+  function toggleAiChat(forceState) {
+    const win = document.getElementById('ai-chat-window');
+    if (typeof forceState === 'boolean') win.classList.toggle('open', forceState);
+    else win.classList.toggle('open');
+    updateAiHeaderStatus();
+  }
+
+  function askQuick(text) {
+    document.getElementById('ai-user-input').value = text;
+    sendAiMessage();
+  }
+
+  function buildSystemInstruction() {
+    const h = document.getElementById('user-height').value || 182;
+    const w = document.getElementById('user-weight').value || 81;
+    const age = document.getElementById('user-age').value || 24;
+    const goalSel = document.getElementById('user-goal');
+    const goalText = goalSel.options[goalSel.selectedIndex]?.text || 'Recomp';
+    const kcal = document.getElementById('res-kcal').textContent;
+    const prot = document.getElementById('res-prot').textContent;
+    const carb = document.getElementById('res-carb').textContent;
+    const fat = document.getElementById('res-fat').textContent;
+
+    if (currentSection === 'diet') {
+      const variant = menuVariants[menuVariantIndex]?.name || '';
+      return `Sen son derece akıllı, pratik ve öğrenci bütçesini anlayan bir Türkçe Beslenme & Mutfak Şefi AI'sın.
+Kullanıcı profili: Boy ${h} cm, Kilo ${w} kg, Yaş ${age}, Hedef: ${goalText}.
+Hesaplanan günlük makrolar: ${kcal} kcal | Protein: ${prot} | Karbonhidrat: ${carb} | Yağ: ${fat}.
+Aktif menü şablonu: ${variant}.
+Kurallar:
+- Kullanıcının sevmediği veya değiştirmek istediği yiyecekleri (örneğin kefir, roka, domates vb.) kesinlikle dikkate al, alakasız malzemeler dayatma.
+- Cevapların net, uygulanabilir, gramajlı ve Türkçe olsun; gereksiz uzatma yapma.`;
+    } else {
+      const focuses = [];
+      if (selectedSportOptions.flex) focuses.push('Esneklik & Mobilite');
+      if (selectedSportOptions.bodyweight) focuses.push('Malzemesiz Vücut Ağırlığı');
+      if (selectedSportOptions.equipment) focuses.push('Evde Ekipman (Bar/Dambıl/Barfiks)');
+      const dayObj = (window.currentWeeklyPlan && window.currentWeeklyPlan[selectedDayIndex]) || null;
+      const dayStr = dayObj ? `${dayObj.day} (${dayObj.focus}): ${dayObj.list.map(x => x.name + ' ' + x.sets).join(', ')}` : 'Belirsiz';
+      return `Sen bilimsel temelli, motive edici ve doğrudan sonuca odaklanan Türkçe Spor & Antrenman Koçusun (Koç 07).
+Kullanıcı profili: Boy ${h} cm, Kilo ${w} kg, Yaş ${age}, Hedef: ${goalText}.
+Seçili antrenman odakları: ${focuses.join(', ')}.
+Seçili gün programı: ${dayStr}.
+Kurallar:
+- Hareket formu, progresif yüklenme, set/tekrar/dinlenme ve sakatlık önleme konularında somut ve net öneriler ver.
+- Türkçe, akıcı ve pratik yanıt ver.`;
+    }
+  }
+
+  async function sendAiMessage() {
+    if (aiIsThinking) return;
+    const input = document.getElementById('ai-user-input');
+    const sendBtn = document.getElementById('ai-send-btn');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const section = currentSection;
+    const msgEl = document.getElementById('ai-messages');
+    const userDiv = document.createElement('div');
+    userDiv.className = 'msg msg-user' + (section === 'sport' ? ' sport-msg' : '');
+    userDiv.textContent = text;
+    msgEl.appendChild(userDiv);
+    input.value = '';
+
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'msg msg-ai';
+    loadingDiv.innerHTML = '⏳ <em>Gemini yanıt hazırlıyor...</em>';
+    msgEl.appendChild(loadingDiv);
+    msgEl.scrollTop = msgEl.scrollHeight;
+
+    aiIsThinking = true;
+    sendBtn.disabled = true;
+
+    const hist = aiChatHistories[section];
+    const contents = [
+      ...hist.slice(-8).map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] })),
+      { role: 'user', parts: [{ text }] }
+    ];
+
+    try {
+      const reply = await callGeminiShared(contents, buildSystemInstruction());
+      hist.push({ role: 'user', text });
+      hist.push({ role: 'model', text: reply });
+      loadingDiv.innerHTML = formatAiText(reply);
+    } catch (err) {
+      if (err.message === 'NO_API_KEY') {
+        loadingDiv.innerHTML = `🔑 <strong>Gemini API anahtarı henüz girilmemiş.</strong><br>Sağ üstteki <strong>Ortak Profil</strong> menüsünden tek sefer API anahtarını girersen Şef AI ve Koç 07 tam güçle çalışır.<br><button class="quick-chip" style="margin-top:8px; border-color:#fbbf24; color:#fbbf24;" onclick="requestHubProfileModal()">⚙️ Ortak Profili Aç & API Gir</button>`;
+      } else {
+        loadingDiv.innerHTML = `⚠️ <strong>Bağlantı Hatası:</strong> ${escapeAiHtml(err.message)}<br><span style="font-size:0.76rem; color:#aaa;">Ortak Profildeki Gemini API anahtarını veya model seçimini kontrol edebilirsin.</span>`;
+      }
+    } finally {
+      aiIsThinking = false;
+      sendBtn.disabled = false;
+      msgEl.scrollTop = msgEl.scrollHeight;
+    }
+  }
+
+  recalcDiet();
+  buildWeeklyPlan();
+  updateAiPersona();
+  startAnimationLoop();
+</script>
+</body>
+</html>

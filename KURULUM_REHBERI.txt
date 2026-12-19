@@ -2,7 +2,7 @@
 PUSULA v4.4 — GITHUB GIST EŞİTLEME + CHROME YT MUSIC
 ====================================================
 
-1) GITHUB TOKEN ALMA (TEK SEFERLİK - 1 DAKİKA)
+1) GITHUB TOKEN ALMA 
 1. github.com'a giriş yap.
 2. Sağ üstteki profil fotoğrafına tıkla -> "Settings" (Ayarlar).
 3. Sol menünün en altına in -> "Developer settings".
@@ -13,7 +13,6 @@ PUSULA v4.4 — GITHUB GIST EŞİTLEME + CHROME YT MUSIC
 8. En alttan "Generate token" butonuna bas ve çıkan ghp_... kodunu kopyala!
 
 2) PC VE TELEFONU BAĞLAMA
-- Önce bu ZIP içindeki dosyaları (ytm_hub_eklenti_chrome hariç) GitHub Pages depona yükle.
 - PC'de Pusula'yı aç -> üstteki "Cihaz Eşle" butonuna tıkla -> ghp_... token'ını yapıştır -> "Bağlan & Verileri Eşitle" de.
 - Telefonda Pusula'yı aç -> üstteki GitHub ikonuna ("Cihaz Eşle") tıkla -> AYNI token'ı yapıştır -> "Bağlan & Verileri Eşitle" de.
 - Bitti! İki cihaz artık aynı gizli Gist dosyasından otomatik eşlenir.

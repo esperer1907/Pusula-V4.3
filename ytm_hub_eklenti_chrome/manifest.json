@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Pusula YT Music Köprüsü (Chrome)",
+  "version": "1.0.0",
+  "description": "YouTube Music'i Pusula sol panelinde gömülü çalıştırır ve üst bar radyo kontrollerini bağlar.",
+  "permissions": [
+    "declarativeNetRequest",
+    "declarativeNetRequestWithHostAccess"
+  ],
+  "host_permissions": [
+    "*://music.youtube.com/*",
+    "*://*.youtube.com/*",
+    "*://accounts.google.com/*"
+  ],
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ytm_frame_rules",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://music.youtube.com/*"
+      ],
+      "js": [
+        "ytm_bridge.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_idle"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pusula-v4.3-cache';
+const CACHE_NAME = 'pusula-v4.4-cache';
 const CORE_ASSETS = [
   './',
   './index.html',

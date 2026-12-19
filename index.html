@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pusula v4.3 • Kişisel Komuta Merkezi</title>
+  <title>Pusula v4.4 • Kişisel Komuta Merkezi</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <meta name="theme-color" content="#121215" />
@@ -1210,6 +1210,90 @@
         max-height: 90vh;
       }
     }
+
+    /* ===== GITHUB GIST BULUT SENKRONİZASYON ===== */
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .cloud-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 7px 11px;
+      border-radius: 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+    .cloud-btn:hover {
+      border-color: #38bdf8;
+      background: var(--bg-card-hover);
+    }
+    .cloud-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      flex-shrink: 0;
+    }
+    .cloud-dot.online { background: #10b981; box-shadow: 0 0 8px rgba(16,185,129,0.7); }
+    .cloud-dot.syncing { background: #38bdf8; animation: eqBounce 0.6s infinite alternate; }
+
+    .cloud-status-box {
+      background: #131317;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.8rem;
+      line-height: 1.5;
+    }
+    .cloud-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-secondary {
+      background: #23232a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-secondary:hover { border-color: #38bdf8; color: #ffffff; }
+    .btn-danger-outline {
+      background: rgba(239, 68, 68, 0.12);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-danger-outline:hover { background: #ef4444; color: #ffffff; }
+    .cloud-divider {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 768px) {
+      .cloud-btn span.cloud-btn-label { display: none; }
+      .cloud-btn { padding: 7px 9px; }
+    }
 </style>
 </head>
 <body>
@@ -1221,7 +1305,7 @@
         <div class="brand-logo"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHwAAAB8CAYAAACrHtS+AAADOUlEQVR4nO3dPU5UURjG8UE+GhZgiBKvFYsw1u6Bwhg3QUko3YSFhTugoMFCbNzBVEKCMS6AhEhEW887hjdvzrnnY57/r7thGC7z8PLkfsyZxQIAAIxoo/UORP2+fPWn9T78a3M6G+o1fNR6B1AXgYshcDHN+6d0Jz9++a3k0y1+fn4eevzt+cWDX999e9P0NWfCxRC4GAIXU71Pop0d7eQfH+6T7b3Xsb/p3O+/OvkeenztTmfCxRC4GAIXM3t/eJ1d+rjZdrDldXJuh3u8jp+705lwMQQuhsDFFO+L2p1teR3sdbxVusOt2p3OhIshcDEELia7H1p3ttX6XHquuTudCRdD4GIIXEy4D3rr7HVXutOZcDEELobAxbj//9ets+195qPtf26nM+FiCFwMgYvZar0DyHO9vAs9ngkXQ+BiCFxMuMNHO2713t/95fAy2X7xcZpvZwp4dvwk2bb772HCxRC4GAIXs9Lhva2Dhpjl0U6S38G7X8m5dSZcDIGLIXAxBC6GwMUQuBgCF+OeS1+3c+ee0c6t2/3zzq0z4WIIXAyBixn+nrbczraeHmwn2/Y+cHs9ejRMuBgCF0PgYrrr8NKd7J9HmJIt771b0fXQe+t8JlwMgYshcDHVO7x0R+f+/LmvFXidX7vjmXAxBC6GwMVU73CvM6PvlfJNoZ//6TS2nrrnzdf9os+XiwkXQ+BiCFzMyppeo63L5nW+vb5tRTu7t072fn/eWyaOwMUQuJjurodH2fuyo9erPb11di4mXAyBiyFwMSsdvjmdJcdto635Yq8vRzt99M62x90WEy6GwMUQuBj3OPz2/CLZvjpJv97bfdfrLvd+ASZcDIGLIXAxBC6GwMUQuBgCFxP+/PCb97sPnlvv/bh8tDVboveseZhwMQQuhsDFhO9ps59PbTt9tI7sTenOtphwMQQuhsDFZPXB/4x+nF7b3J1tMeFiCFwMgYsp3uEWnZ6q3dkWEy6GwMUQuJjZO9zyOt0areOj943P3dkWEy6GwMUQuJjqHW7ZTr9e3mU9X+nPCi299mvtzraYcDEELobAxTTv8Kjl0U5Xa8607uQoJlwMgYshcAAAgAH8BY697csTj3h1AAAAAElFTkSuQmCC" alt="Pusula"></div>
         <div class="brand-title">
           <span>Pusula</span>
-          <span class="ver-pill">v4.3</span>
+          <span class="ver-pill">v4.4</span>
         </div>
       </div>
 
@@ -1270,11 +1354,18 @@
       </button>
     </nav>
 
-    <div class="profile-trigger" onclick="openProfileModal()" title="Ortak Profil & AI Anahtarı">
-      <img id="navAvatar" src="" alt="Profil">
-      <div class="profile-trigger-info">
-        <div class="profile-trigger-name" id="navName">Öğrenci</div>
-        <div class="profile-trigger-sub" id="navSub">Profili Düzenle</div>
+    <div class="topbar-right">
+      <button type="button" class="cloud-btn" onclick="openCloudModal()" title="PC & Telefon GitHub Gist Senkronizasyonu">
+        <span id="cloudStatusDot" class="cloud-dot"></span>
+        <i class="fa-brands fa-github"></i>
+        <span id="cloudBtnLabel" class="cloud-btn-label">Cihaz Eşle</span>
+      </button>
+      <div class="profile-trigger" onclick="openProfileModal()" title="Ortak Profil & AI Anahtarı">
+        <img id="navAvatar" src="" alt="Profil">
+        <div class="profile-trigger-info">
+          <div class="profile-trigger-name" id="navName">Öğrenci</div>
+          <div class="profile-trigger-sub" id="navSub">Profili Düzenle</div>
+        </div>
       </div>
     </div>
   </header>
@@ -1298,7 +1389,7 @@
     <iframe id="ytmFrame" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" title="YouTube Music"></iframe>
     <div id="ytmExtNotice" class="ytm-ext-notice">
       <strong>⚠️ YT Music ekranda açılmadıysa:</strong><br>
-      Tarayıcıda <code>opera://extensions</code> (veya <code>chrome://extensions</code>) aç → <strong>Geliştirici Modu</strong>'nu aç → <strong>Paketlenmemiş Yükle</strong> diyerek klasördeki <strong>ytm_hub_eklenti</strong> klasörünü seç ve sayfayı yenile.
+      Tarayıcıda <code>opera://extensions</code> (veya <code>chrome://extensions</code>) aç → <strong>Geliştirici Modu</strong>'nu aç → <strong>Paketlenmemiş Yükle</strong> diyerek ZIP içindeki <strong>ytm_hub_eklenti_chrome</strong> klasörünü seç ve sayfayı yenile.
     </div>
   </aside>
 
@@ -1514,6 +1605,71 @@
       </div>
 
       <button class="btn-gold" onclick="saveHubProfile()">Kaydet & Tüm Uygulamalara Bağla</button>
+    </div>
+  </div>
+
+    <!-- ===== GITHUB GIST BULUT SENKRONİZASYON MODALI ===== -->
+  <div id="cloudModal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <h3><i class="fa-brands fa-github"></i> PC ↔ Telefon Eşitleme (GitHub Gist)</h3>
+        <button class="close-btn" onclick="closeCloudModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="cloudStatusBox" class="cloud-status-box">
+        Durum kontrol ediliyor...
+      </div>
+
+      <!-- Bağlantı Formu (Token girilmediyse görünür) -->
+      <div id="cloudConnectSection">
+        <div class="form-group">
+          <label>GitHub Gist Token (ghp_...)</label>
+          <div class="api-input-wrap">
+            <input type="password" id="gistTokenInput" placeholder="ghp_xxxxxxxxxxxxxxxxxxxx" autocomplete="off">
+            <button type="button" class="eye-btn" onclick="toggleGistTokenVis()" title="Göster/Gizle">
+              <i id="gistEyeIcon" class="fa-solid fa-eye"></i>
+            </button>
+          </div>
+          <p class="api-hint">
+            GitHub'dan aldığın <strong>sadece "gist" yetkili</strong> token'ı hem PC'de hem telefonda buraya 1 kez yapıştır. Verilerin gizli (Secret) bir Gist dosyasında otomatik eşlenir.
+          </p>
+        </div>
+        <button type="button" class="btn-gold" style="margin-top:4px;" onclick="connectGithubGist()">
+          <i class="fa-solid fa-link"></i> Bağlan & Verileri Eşitle
+        </button>
+      </div>
+
+      <!-- Aktif Bağlantı Paneli (Bağlıysa görünür) -->
+      <div id="cloudConnectedSection" style="display:none;">
+        <div class="cloud-btn-row" style="margin-top:0;">
+          <button type="button" class="btn-gold" style="margin-top:0;" onclick="gistPushNow(true)">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Buluta Yükle
+          </button>
+          <button type="button" class="btn-secondary" onclick="gistPullNow(true)">
+            <i class="fa-solid fa-cloud-arrow-down"></i> Buluttan Çek
+          </button>
+        </div>
+        <p class="api-hint" style="margin-top:8px;">
+          Otomatik kayıt açık: Değişiklik yaptığında 45 sn'de bir ve sekmeyi kapatırken verilerin gizli Gist'e yedeklenir.
+        </p>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn-danger-outline" onclick="disconnectGithubGist()">
+            <i class="fa-solid fa-right-from-bracket"></i> Bağlantıyı Kes
+          </button>
+        </div>
+      </div>
+
+      <!-- Çevrimdışı Manuel Yedek -->
+      <div class="cloud-divider">
+        <div style="font-size:0.75rem; color:var(--muted); font-weight:700; margin-bottom:6px;">
+          <i class="fa-solid fa-file-export"></i> Çevrimdışı Manuel Yedek (JSON)
+        </div>
+        <div class="cloud-btn-row" style="margin-top:0;">
+          <button type="button" class="btn-secondary" onclick="exportAllPusulaData()">💾 Yedeği İndir</button>
+          <button type="button" class="btn-secondary" onclick="document.getElementById('importJsonInput').click()">📂 Yedekten Yükle</button>
+          <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none" onchange="importAllPusulaData(event)">
+        </div>
+      </div>
     </div>
   </div>
 
@@ -2208,6 +2364,346 @@
     refreshLiveStats();
     updateClock();
     setInterval(updateClock, 10000);
+  
+    // ===== GITHUB GIST BULUT SENKRONİZASYON MOTORU (PC ↔ TELEFON) =====
+    const GIST_AUTH_KEY = 'pusula_gist_auth_v1'; // Sadece cihazda kalır, ASLA Gist'e yüklenmez
+    const GIST_LAST_SYNC_KEY = 'pusula_last_cloud_sync_v1';
+    const GIST_DESC_MARKER = 'Pusula_Cloud_Sync_Data_v4';
+    const GIST_FILENAME = 'pusula_sync.json';
+
+    const PUSULA_SYNC_KEYS = [
+      'kisisel_merkez_profile_v1',
+      'akademi_odak_state_v1',
+      'para_kontrol_modul_v3',
+      'para_kontrol_theme_v3',
+      'rem_sleep_v6',
+      'pusula_countdowns_v1',
+      'pusula_quicklinks_v1',
+      'custom_ex_photos'
+    ];
+
+    let gistAuth = null; // { token, gistId, username }
+    let gistLastHash = '';
+    let gistAutoTimer = null;
+
+    function loadGistAuth() {
+      try {
+        const raw = localStorage.getItem(GIST_AUTH_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.token) gistAuth = parsed;
+        }
+      } catch (e) {}
+    }
+
+    function saveGistAuth() {
+      try {
+        if (gistAuth) localStorage.setItem(GIST_AUTH_KEY, JSON.stringify(gistAuth));
+        else localStorage.removeItem(GIST_AUTH_KEY);
+      } catch (e) {}
+    }
+
+    function toggleGistTokenVis() {
+      const inp = document.getElementById('gistTokenInput');
+      const icon = document.getElementById('gistEyeIcon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        icon.className = 'fa-solid fa-eye-slash';
+      } else {
+        inp.type = 'password';
+        icon.className = 'fa-solid fa-eye';
+      }
+    }
+
+    function openCloudModal() {
+      updateCloudUI();
+      document.getElementById('cloudModal').classList.add('open');
+    }
+
+    function closeCloudModal() {
+      document.getElementById('cloudModal').classList.remove('open');
+    }
+
+    function setCloudDotState(st) {
+      const dot = document.getElementById('cloudStatusDot');
+      if (!dot) return;
+      dot.classList.remove('online', 'syncing');
+      if (st === 'online') dot.classList.add('online');
+      else if (st === 'syncing') dot.classList.add('syncing');
+    }
+
+    function updateCloudUI(errMsg = '') {
+      const box = document.getElementById('cloudStatusBox');
+      const connSec = document.getElementById('cloudConnectSection');
+      const actSec = document.getElementById('cloudConnectedSection');
+      const btnLbl = document.getElementById('cloudBtnLabel');
+      const lastSync = localStorage.getItem(GIST_LAST_SYNC_KEY) || 'Henüz yok';
+
+      if (errMsg) {
+        box.innerHTML = `<span style="color:#fca5a5;">⚠️ ${escHub(errMsg)}</span>`;
+        setCloudDotState('offline');
+        return;
+      }
+
+      if (gistAuth && gistAuth.token && gistAuth.gistId) {
+        setCloudDotState('online');
+        btnLbl.textContent = 'Eşitlendi';
+        const userTxt = gistAuth.username ? `<strong>@${escHub(gistAuth.username)}</strong>` : 'GitHub Hesabı';
+        box.innerHTML = `<strong style="color:#34d399;">✅ GitHub Gist Bağlı</strong><br>Hesap: ${userTxt}<br><span style="color:var(--muted); font-size:0.74rem;">Son eşitleme: ${escHub(lastSync)}</span>`;
+        connSec.style.display = 'none';
+        actSec.style.display = 'block';
+      } else {
+        setCloudDotState('offline');
+        btnLbl.textContent = 'Cihaz Eşle';
+        box.innerHTML = `<strong style="color:#38bdf8;">☁️ Bağlantı Bekleniyor</strong><br><span style="color:var(--muted);">Aynı GitHub Token'ını hem PC'de hem telefonda 1 kez gir; tüm ders, banka, uyku ve profil verilerin gizli Gist üzerinden ortak çalışsın.</span>`;
+        connSec.style.display = 'block';
+        actSec.style.display = 'none';
+      }
+    }
+
+    function collectLocalPusulaPayload() {
+      const data = {};
+      PUSULA_SYNC_KEYS.forEach(k => {
+        const v = localStorage.getItem(k);
+        if (v !== null) data[k] = v;
+      });
+      return data;
+    }
+
+    function applyPusulaPayloadToLocal(data) {
+      if (!data || typeof data !== 'object') return;
+      PUSULA_SYNC_KEYS.forEach(k => {
+        if (typeof data[k] === 'string') {
+          try { localStorage.setItem(k, data[k]); } catch (e) {}
+        }
+      });
+      loadHubProfile();
+      loadCountdownsAndLinks();
+      refreshLiveStats();
+      broadcastProfileToIframes();
+      document.querySelectorAll('.app-frame-wrap iframe').forEach(ifr => {
+        const curSrc = ifr.getAttribute('src');
+        if (curSrc) ifr.setAttribute('src', curSrc);
+      });
+    }
+
+    function ghHeaders(token) {
+      return {
+        'Authorization': 'token ' + token,
+        'Accept': 'application/vnd.github+json',
+        'Content-Type': 'application/json'
+      };
+    }
+
+    async function connectGithubGist() {
+      const token = (document.getElementById('gistTokenInput').value || '').trim();
+      if (!token || token.length < 15) {
+        showHubToast('⚠️ Geçerli bir GitHub Token yapıştır (ghp_... ile başlar).');
+        return;
+      }
+
+      setCloudDotState('syncing');
+      updateCloudUI();
+      document.getElementById('cloudStatusBox').innerHTML = '⏳ GitHub hesabına bağlanılıyor ve Pusula yedeği aranıyor...';
+
+      try {
+        // 1. Kullanıcı adını doğrula
+        const userRes = await fetch('https://api.github.com/user', { headers: ghHeaders(token) });
+        if (!userRes.ok) {
+          throw new Error('Token geçersiz veya süresi dolmuş (HTTP ' + userRes.status + ').');
+        }
+        const userJson = await userRes.json();
+        const username = userJson.login || '';
+
+        // 2. Mevcut gizli Pusula Gist'i var mı ara
+        const listRes = await fetch('https://api.github.com/gists?per_page=50', { headers: ghHeaders(token) });
+        if (!listRes.ok) {
+          throw new Error('Gist listesi okunamadı. Token oluştururken "gist" kutucuğunu işaretlediğinden emin ol.');
+        }
+        const gists = await listRes.json();
+        const existing = Array.isArray(gists)
+          ? gists.find(g => (g.description === GIST_DESC_MARKER) || (g.files && g.files[GIST_FILENAME]))
+          : null;
+
+        if (existing) {
+          gistAuth = { token, gistId: existing.id, username };
+          saveGistAuth();
+          await gistPullNow(false);
+          startGistAutoSync();
+          showHubToast('✅ Mevcut Pusula bulut yedeğin bulundu ve bu cihaza çekildi!');
+        } else {
+          // İlk cihaz: yeni gizli (Secret) Gist oluştur
+          const payload = collectLocalPusulaPayload();
+          const contentObj = {
+            app: 'Pusula v4.4',
+            updatedAt: Date.now(),
+            payload: payload
+          };
+          const createRes = await fetch('https://api.github.com/gists', {
+            method: 'POST',
+            headers: ghHeaders(token),
+            body: JSON.stringify({
+              description: GIST_DESC_MARKER,
+              public: false,
+              files: {
+                [GIST_FILENAME]: {
+                  content: JSON.stringify(contentObj)
+                }
+              }
+            })
+          });
+          if (!createRes.ok) {
+            throw new Error('Gizli Gist oluşturulamadı (HTTP ' + createRes.status + '). Token\'da "gist" yetkisi olduğundan emin ol.');
+          }
+          const created = await createRes.json();
+          gistAuth = { token, gistId: created.id, username };
+          saveGistAuth();
+          gistLastHash = JSON.stringify(payload);
+          localStorage.setItem(GIST_LAST_SYNC_KEY, new Date().toLocaleString('tr-TR') + ' (Oluşturuldu)');
+          startGistAutoSync();
+          updateCloudUI();
+          showHubToast('🎉 Gizli Pusula bulut alanın oluşturuldu ve verilerin yüklendi!');
+        }
+        document.getElementById('gistTokenInput').value = '';
+      } catch (err) {
+        setCloudDotState('offline');
+        updateCloudUI(err.message);
+        showHubToast('⚠️ ' + err.message);
+      }
+    }
+
+    async function gistPushNow(notify = false) {
+      if (!gistAuth || !gistAuth.token || !gistAuth.gistId) return;
+      try {
+        const payload = collectLocalPusulaPayload();
+        const serialized = JSON.stringify(payload);
+        if (!notify && serialized === gistLastHash) return;
+
+        setCloudDotState('syncing');
+        const contentObj = {
+          app: 'Pusula v4.4',
+          updatedAt: Date.now(),
+          payload: payload
+        };
+        const res = await fetch('https://api.github.com/gists/' + gistAuth.gistId, {
+          method: 'PATCH',
+          headers: ghHeaders(gistAuth.token),
+          body: JSON.stringify({
+            description: GIST_DESC_MARKER,
+            files: {
+              [GIST_FILENAME]: {
+                content: JSON.stringify(contentObj)
+              }
+            }
+          })
+        });
+        if (!res.ok) throw new Error('Buluta yükleme başarısız (HTTP ' + res.status + ').');
+
+        gistLastHash = serialized;
+        localStorage.setItem(GIST_LAST_SYNC_KEY, new Date().toLocaleString('tr-TR') + ' (Yüklendi)');
+        setCloudDotState('online');
+        updateCloudUI();
+        if (notify) showHubToast('☁️ Tüm verilerin GitHub Gist\'e yüklendi!');
+      } catch (err) {
+        setCloudDotState('online');
+        if (notify) showHubToast('⚠️ ' + err.message);
+      }
+    }
+
+    async function gistPullNow(notify = false) {
+      if (!gistAuth || !gistAuth.token || !gistAuth.gistId) return;
+      try {
+        setCloudDotState('syncing');
+        const res = await fetch('https://api.github.com/gists/' + gistAuth.gistId, {
+          headers: ghHeaders(gistAuth.token),
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('Buluttan veri çekilemedi (HTTP ' + res.status + ').');
+        const gist = await res.json();
+        const fileObj = gist.files && gist.files[GIST_FILENAME];
+        if (!fileObj) throw new Error('Gist içinde pusula_sync.json dosyası bulunamadı.');
+
+        let rawContent = fileObj.content;
+        if (fileObj.truncated && fileObj.raw_url) {
+          const rawRes = await fetch(fileObj.raw_url);
+          rawContent = await rawRes.text();
+        }
+        const parsed = JSON.parse(rawContent);
+        const cloudPayload = parsed.payload || parsed;
+        applyPusulaPayloadToLocal(cloudPayload);
+        gistLastHash = JSON.stringify(collectLocalPusulaPayload());
+        localStorage.setItem(GIST_LAST_SYNC_KEY, new Date().toLocaleString('tr-TR') + ' (Çekildi)');
+        setCloudDotState('online');
+        updateCloudUI();
+        if (notify) showHubToast('⬇️ Buluttaki güncel veriler bu cihaza çekildi!');
+      } catch (err) {
+        setCloudDotState('online');
+        if (notify) showHubToast('⚠️ ' + err.message);
+      }
+    }
+
+    function disconnectGithubGist() {
+      clearInterval(gistAutoTimer);
+      gistAuth = null;
+      saveGistAuth();
+      updateCloudUI();
+      showHubToast('👋 GitHub Gist bağlantısı kesildi.');
+    }
+
+    function startGistAutoSync() {
+      clearInterval(gistAutoTimer);
+      gistAutoTimer = setInterval(() => {
+        if (gistAuth) gistPushNow(false);
+      }, 45000);
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && gistAuth) {
+        gistPushNow(false);
+      }
+    });
+
+    function exportAllPusulaData() {
+      const bundle = {
+        app: 'Pusula v4.4',
+        exportedAt: new Date().toISOString(),
+        payload: collectLocalPusulaPayload()
+      };
+      const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `pusula_yedek_${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showHubToast('💾 Tüm veriler JSON yedeği olarak indirildi!');
+    }
+
+    function importAllPusulaData(ev) {
+      const file = ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const payload = parsed.payload || parsed;
+          applyPusulaPayloadToLocal(payload);
+          showHubToast('✅ Yedek başarıyla yüklendi!');
+          if (gistAuth) gistPushNow(false);
+        } catch (err) {
+          showHubToast('⚠️ Geçersiz yedek dosyası.');
+        }
+      };
+      reader.readAsText(file);
+      ev.target.value = '';
+    }
+
+    loadGistAuth();
+    updateCloudUI();
+    if (gistAuth && gistAuth.token && gistAuth.gistId) {
+      gistPullNow(false);
+      startGistAutoSync();
+    }
   </script>
 </body>
 </html>

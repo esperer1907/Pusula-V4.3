@@ -1101,7 +1101,116 @@
       .profile-trigger-info { display: none; }
       .hero-meta { text-align: left; }
     }
-  </style>
+  
+    /* ===== MOBİL UYUMLULUK (<= 768px) ===== */
+    @media (max-width: 768px) {
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden;
+        overflow-y: auto;
+      }
+      .topbar {
+        height: auto;
+        flex-wrap: wrap;
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .brand-wrap {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .ytm-radio-bar {
+        display: none !important;
+      }
+      .nav-tabs {
+        width: 100%;
+        order: 3;
+        justify-content: space-between;
+        padding: 3px;
+        gap: 4px;
+      }
+      .nav-tab {
+        flex: 1;
+        justify-content: center;
+        padding: 8px 6px;
+        font-size: 0.72rem;
+        gap: 4px;
+      }
+      .profile-trigger {
+        padding: 4px 8px;
+      }
+      .viewport {
+        height: auto;
+        min-height: calc(100vh - 110px);
+        overflow-y: visible;
+      }
+      .app-frame-wrap {
+        height: calc(100vh - 112px);
+      }
+      #view-home {
+        padding: 14px 12px 36px;
+        gap: 16px;
+      }
+      .hero-banner {
+        padding: 18px 16px;
+        gap: 12px;
+      }
+      .hero-left {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .hero-avatar {
+        width: 56px;
+        height: 56px;
+      }
+      .hero-title {
+        font-size: 1.25rem;
+      }
+      .hero-desc {
+        font-size: 0.8rem;
+      }
+      .hero-meta {
+        width: 100%;
+        text-align: left;
+        border-top: 1px solid var(--border);
+        padding-top: 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .module-grid, .quick-strip {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+      .mod-card {
+        padding: 14px;
+      }
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+      .cd-rings-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+      }
+      .cd-ring-box {
+        max-width: 108px;
+      }
+      .cd-ring-val {
+        font-size: 1.3rem;
+      }
+      .links-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .modal {
+        padding: 18px;
+        max-height: 90vh;
+      }
+    }
+</style>
 </head>
 <body>
 
